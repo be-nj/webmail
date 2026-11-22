@@ -67,17 +67,20 @@ jobs:
         run: npm run lint
       - name: typecheck
         # tsc over the whole app outgrows node's default heap in the job
-        # container and dies with "JavaScript heap out of memory".
+        # container and dies with "JavaScript heap out of memory";
+        # upstream 1.23.0 peaks at about 4.3 GB.
         env:
-          NODE_OPTIONS: --max-old-space-size=4096
+          NODE_OPTIONS: --max-old-space-size=5120
         run: npm run typecheck
 
   test:
     name: vitest
-    # Unit tests without services, but the suite runs for 8–10 minutes; that
-    # belongs on the heavy runner, not in front of other repos' quick jobs.
+    # Unit tests without services, but the suite runs for more than half an
+    # hour with two workers (27 000 tests at upstream 1.21.3; the runner
+    # stopped it at 30 minutes); that belongs on the heavy runner, not in
+    # front of other repos' quick jobs.
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 100
     container:
       image: node:22-bookworm
     steps:
