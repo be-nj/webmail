@@ -116,6 +116,24 @@ function isAddress(value: string): boolean {
   return v.includes("@") && !/\s/.test(v);
 }
 
+// Fork: a legal form after a comma ("Acme, Inc.", "Müller, GmbH & Co. KG")
+// keeps a company name in order instead of reading it surname-first.
+const LEGAL_FORM = /^\s*(?:(?:inc|ltd|llc|gmbh|ag|kg|co|corp|plc|e\.?\s?v)\.?|&)(?:\s*(?:(?:inc|ltd|llc|gmbh|ag|kg|co|corp|plc|e\.?\s?v)\.?|&))*\s*$/i;
+
+/**
+ * Fork: a display name as its initials read it. Bracketed additions
+ * ("(Sales)", "[ext]") are not part of the name, and "Wolf, Daniela" is
+ * surname-first, so it reads "DW".
+ */
+function nameForInitials(name: string): string {
+  const cleaned = name.replace(/[([{][^)\]}]*[)\]}]/g, " ").trim();
+  const commaParts = cleaned.split(",");
+  if (commaParts.length === 2 && commaParts.every((part) => /\p{L}/u.test(part)) && !LEGAL_FORM.test(commaParts[1])) {
+    return `${commaParts[1]} ${commaParts[0]}`.trim();
+  }
+  return cleaned;
+}
+
 /**
  * The letters shown when an avatar has no picture. Every avatar in the app
  * takes them from here, so one person gets the same letters everywhere,
@@ -125,17 +143,20 @@ function isAddress(value: string): boolean {
  * before the @ is read as one, split at dots, dashes, underscores and plus
  * signs: "max.mustermann@" gives "MM", "xaver@" gives "XA".
  */
-function avatarInitials(name?: string, email?: string): string {
-  const realName = name && !isAddress(name) ? name.trim() : "";
+export function avatarInitials(name?: string, email?: string): string {
+  const realName = name && !isAddress(name) ? nameForInitials(name) : "";
   const address = (email?.trim() || (name && isAddress(name) ? name.trim() : ""));
   const source = realName || (address.split("@")[0] ?? "").split(/[._+-]+/).filter(Boolean).join(" ");
   if (!source) return "?";
   const han = hanGivenName(source);
   if (han) return han;
-  const parts = source
+  const words = source
     .split(/\s+/)
     .map((p) => p.replace(/^[^\p{L}\p{N}]+/u, ""))
     .filter((p) => p.length > 0);
+  // Fork: a trailing number or code ("Team 3") is no initial when there are words.
+  const lettered = words.filter((p) => /^\p{L}/u.test(p));
+  const parts = lettered.length > 0 ? lettered : words;
   if (parts.length >= 2) {
     return `${Array.from(parts[0])[0]}${Array.from(parts[parts.length - 1])[0]}`.toUpperCase();
   }
