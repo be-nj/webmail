@@ -187,6 +187,7 @@ import {
   parseRecipient,
   parseRecipientList,
   formatRecipientList,
+  withPersistableInput,
   expandRecipients,
   invalidRecipientAddresses,
   waitForPendingUploads,
@@ -2983,9 +2984,9 @@ export function EmailComposer({
 
   // Auto-save draft functionality
   const draftRecipients = () => ({
-    toAddresses: expandRecipients(withInput(to, toInput)).map(r => formatRecipient(r.name, r.email)),
-    ccAddresses: expandRecipients(withInput(cc, ccInput)).map(r => formatRecipient(r.name, r.email)),
-    bccAddresses: expandRecipients(withInput(bcc, bccInput)).map(r => formatRecipient(r.name, r.email)),
+    toAddresses: expandRecipients(withPersistableInput(to, toInput)).map(r => formatRecipient(r.name, r.email)),
+    ccAddresses: expandRecipients(withPersistableInput(cc, ccInput)).map(r => formatRecipient(r.name, r.email)),
+    bccAddresses: expandRecipients(withPersistableInput(bcc, bccInput)).map(r => formatRecipient(r.name, r.email)),
   });
 
   const draftHasContent = (toAddresses: string[]) =>

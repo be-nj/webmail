@@ -6,7 +6,7 @@ import type { Email, Identity, Mailbox } from '@/lib/jmap/types';
 import { messagePriorityFromHeaders } from '@/lib/message-priority';
 import { draftSignatureAtEnd } from '@/lib/compose/draft-signature';
 import { reopenedLabelChoice } from '@/lib/outgoing/classification';
-import { formatRecipient, parseRecipientList } from '@/lib/email-composer-utils';
+import { formatDraftRecipients, formatRecipient, parseRecipientList } from '@/lib/email-composer-utils';
 import { buildReplyRecipients, type ReplySource } from '@/lib/reply-recipients';
 import { getEmailTagIds } from '@/lib/thread-utils';
 
@@ -50,8 +50,8 @@ export function isRestorableDraft(
   return !!draft.keywords?.$draft || roles.includes('drafts');
 }
 
-const addressList = (list: Email['to']): string =>
-  (list ?? []).filter((a) => !!a.email).map((a) => formatRecipient(a.name ?? undefined, a.email!)).join(', ');
+// A stored name that repeats the address would double up on the way back (#672).
+const addressList = formatDraftRecipients;
 
 /**
  * What a composer starts from when a saved draft is opened: from the list, or from
