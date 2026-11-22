@@ -6,7 +6,7 @@ import { eventStartInstant } from '@/lib/calendar-event-time';
 import { sanitizeOutgoingCalendarEventData } from '@/lib/calendar-event-normalization';
 import { SchedulingDeniedError } from '@/lib/jmap/scheduling-error';
 import { participantLimitOf } from '@/lib/calendar-participants';
-import { withNewOverrideDetails } from '@/lib/recurrence-instances';
+import { baseEventStoreId, withNewOverrideDetails } from '@/lib/recurrence-instances';
 import type { EventUpdateOptions } from '@/lib/recurrence-scope-edit';
 import { calendarHooks } from '@/lib/plugin-hooks';
 import { eventToView } from '@/lib/plugin-projection';
@@ -14,6 +14,7 @@ import { isPartialCalendarEvent } from '@/lib/plugin-calendar-hooks';
 import { sentByPatchValue } from '@/lib/calendar-delegate';
 import type { CalendarStoreSet, CalendarStore } from '@/stores/calendar/types';
 import { resolveAccountClient } from '@/lib/cross-account-ids';
+import { accountMoveFor, eventCopyForAccount, linksForAccount, type AccountMove } from '@/lib/calendar-account-move';
 import { mapServerEventToStoreEvent, splitStoreId } from '@/stores/calendar/routing';
 import {
   type MutationTarget,
@@ -182,6 +183,42 @@ async function writeEventUpdate(
   return localUpdates;
 }
 
+/**
+ * Fork: moves an event into a calendar of another account. Returns the event
+ * as it is there.
+ */
+async function moveEventToAccount(
+  client: IJMAPClient, target: MutationTarget, cleanUpdates: Partial<CalendarEvent>, accountMove: AccountMove,
+  calendars: Calendar[], sendSchedulingMessages?: boolean,
+): Promise<CalendarEvent> {
+  const { realId, targetAccountId } = target;
+  if (target.isOccurrence || target.isBrowserOccurrence) {
+    throw new Error("A single occurrence can't move to a calendar of another account; change the whole series.");
+  }
+  // The rest of the edit first, as an ordinary update where the event is
+  // (participants hear of it as usual): if that fails, nothing moved.
+  const { calendarIds: destCalendarIds, ...otherChanges } = cleanUpdates;
+  if (Object.keys(otherChanges).length > 0) {
+    await updateBaseEvent(client, realId, otherChanges, sendSchedulingMessages, targetAccountId);
+  }
+  const original = await client.getCalendarEvent(realId, targetAccountId);
+  if (!original) throw new Error("Event not found");
+  // Then the move itself, quietly: same uid, so for participants it is the
+  // same event, and no cancellation goes out.
+  const links = await linksForAccount(client, original.links, targetAccountId, accountMove.accountId);
+  const created = await client.createCalendarEvent(
+    eventCopyForAccount(original, { calendarIds: destCalendarIds, ...(links ? { links } : {}) }), false, accountMove.accountId,
+  );
+  try {
+    await client.deleteCalendarEvent(realId, false, targetAccountId);
+  } catch (error) {
+    // Never leave the event in two calendars.
+    await client.deleteCalendarEvent(created.id, false, accountMove.accountId).catch(() => {});
+    throw error;
+  }
+  return mapServerEventToStoreEvent(created, calendars, accountMove.accountId);
+}
+
 export function createEventsSlice(set: CalendarStoreSet, get: () => CalendarStore): Pick<CalendarStore,
   'createEvent' | 'updateEvent' | 'rsvpEvent' | 'deleteEvent'
 > {
@@ -273,6 +310,18 @@ export function createEventsSlice(set: CalendarStoreSet, get: () => CalendarStor
           if (current) updates = options.fromCurrent(current);
         }
         const { cleanUpdates, storeCalendarIds } = prepareEventUpdate(storeEvent, updates, get().calendars);
+        // Fork: a calendar of another account (a shared or group calendar)
+        // takes a copy of the event, and the original goes.
+        const accountMove = accountMoveFor(get().calendars, storeEvent, updates.calendarIds);
+        if (accountMove) {
+          const moved = await moveEventToAccount(client, target, cleanUpdates, accountMove, get().calendars, sendSchedulingMessages);
+          set((state) => ({
+            events: [...state.events.filter((e) => e.id !== id && baseEventStoreId(e) !== id), moved],
+          }));
+          if (calendarHooks.onAfterEventUpdate.size > 0) void calendarHooks.onAfterEventUpdate.emit(eventToView(moved));
+          await refetchAfterOccurrenceMutation(undefined);
+          return true;
+        }
         let localUpdates = await writeEventUpdate(client, target, id, cleanUpdates, sendSchedulingMessages, options);
         if (localUpdates.calendarIds) {
           localUpdates = {
