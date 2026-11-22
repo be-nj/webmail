@@ -838,7 +838,7 @@
       "thread_id": "Αναγνωριστικό συνομιλίας",
       "size": "Μέγεθος",
       "mime_type": "Τύπος MIME",
-      "attachments_summary": "{count} αρχεία · {size}",
+      "attachments_summary": "{count, plural, one {# αρχείο} other {# αρχεία}} · {size}",
       "list_id": "Αναγνωριστικό λίστας",
       "list_help": "Βοήθεια λίστας",
       "list_post": "Αποστολή στη λίστα",
