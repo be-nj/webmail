@@ -77,6 +77,9 @@ import { useKeywordFormat } from "@/hooks/use-keyword-format";
 import { useAccountTags, useEmailTagScope } from "@/hooks/use-account-tags";
 import { getEmailTagIds, emailKeyFor } from "@/lib/thread-utils";
 import { extractListHeaders } from "@/lib/email-headers";
+import { failsSenderCheck, senderTrustSignal } from "@/lib/sender-trust";
+import { useIsTrustedSender } from "@/hooks/use-trusted-sender";
+import { ImpersonationWarning } from "@/components/email/impersonation-warning";
 import { emailToReadView, readViewWith } from "@/lib/plugin-projection";
 import { EmailSourceView } from "./email-source-view";
 import { SourceViewContext, useSourceViewState } from "@/hooks/use-source-view";
@@ -484,6 +487,7 @@ export function EmailViewer({
   );
   const mailAttachmentActionRef = useRef(mailAttachmentAction);
   mailAttachmentActionRef.current = mailAttachmentAction;
+  const isTrustedSender = useIsTrustedSender();
   const isTrustedAddressBookSender = useContactStore((state) => state.isTrustedAddressBookSender);
   const addToTrustedSendersBook = useContactStore((state) => state.addToTrustedSendersBook);
   // A message in a group account is tagged with that account's shared tags.
@@ -1628,6 +1632,7 @@ export function EmailViewer({
   // Not an address the reader warns about, nor for a body the message carries in an attachment.
   const canTrustSender = !!email.from?.[0]?.email && !senderVerification && !decodedBodyShown;
   const senderDomain = canTrustSender ? domainToTrust(email.from?.[0]?.email) : undefined;
+  const trustSignal = senderTrustSignal(email, isTrustedSender, brandDomain);
   const isStarred = email.keywords?.$flagged;
   const isUnread = !email.keywords?.$seen;
   const isImportant = email.keywords?.["$important"];
@@ -1738,7 +1743,10 @@ export function EmailViewer({
   const headerAboveSubject = headerButtons && !inConversation;
   const headerActions = headerButtons ? renderReaderHeaderActions(mvOpenFolded ? { ...toolbarProps, showToolbarLabels: false } : toolbarProps) : null;
   const senderHeaders = renderReaderSenderHeaders({
-    t, email, sender, shownSenderTitle, senderVerification, senderVerificationLabel, brandDomain, brandExact: !shouldBlockExternal, identities, timeFormat,
+    t, email, sender, shownSenderTitle, senderVerification, senderVerificationLabel, brandDomain, brandExact: !shouldBlockExternal,
+    // The mark vouches for From, not for a sender a plugin shows.
+    senderTrust: pluginSender ? null : trustSignal,
+    identities, timeFormat,
     currentUserEmail, viewContact, barActions, onReplyAll, onForward, onToggleStar, isStarred, isDraft, isScheduled,
     savedFile, mvViewer, mvMobileViewer, inConversation, conversationPane, mvOpenIndex, mvBefore, mvAfter, setMvOpenFolded,
     showFullHeaders, setShowFullHeaders, listHeaders, shouldShowUnsubBanner, handleSendMailtoUnsubscribe,
@@ -1976,6 +1984,7 @@ export function EmailViewer({
           <MvConversationRun sourceFor={conversationSource} emails={mvBefore} onOpen={toggleMvExpanded} expandedIds={mvExpandedIds} renderExpanded={renderMvExpanded} timeFormat={timeFormat} compact={mvMobileViewer} shortDates={!mvViewer} collapseLongRun />
         </div>
       )}
+      {trustSignal === 'impersonated' && sender?.email && <ImpersonationWarning address={sender.email} />}
 
       {/* Mountain View: the open message folded like the rest of the conversation. */}
       {mvOpenFolded && email ? (

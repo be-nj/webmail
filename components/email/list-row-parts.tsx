@@ -14,6 +14,8 @@ import { useSenderWarning } from "@/hooks/use-sender-warning";
 import { useBrandLogo } from "@/hooks/use-brand-domain";
 import { useSettingsStore } from "@/stores/settings-store";
 import type { StoreGet } from "@/stores/email/types";
+import { useIsTrustedSender } from "@/hooks/use-trusted-sender";
+import { senderTrustSignal } from "@/lib/sender-trust";
 
 /**
  * What a list row (a message's or a conversation's) and a conversation's
@@ -251,6 +253,9 @@ export function useRowPeople(email: Email, role: string | undefined, showAvatars
   const pluginSender = usePluginSender(showRecipient ? null : email);
   const senderWarning = useSenderWarning(showRecipient ? undefined : email);
   const { brandDomain, brandExact } = useBrandLogo(showRecipient || pluginSender ? undefined : email);
+  const isTrustedSender = useIsTrustedSender();
+  // The Trusted Mark vouches for From too, so not for a plugin's sender.
+  const senderTrust = showRecipient || pluginSender ? null : senderTrustSignal(email, isTrustedSender, brandDomain);
   const hideJunkAvatarImages = role === 'junk' && !showAvatarsInJunk;
-  return { showRecipient, pluginSender, senderWarning, brandDomain, brandExact, hideJunkAvatarImages };
+  return { showRecipient, pluginSender, senderWarning, brandDomain, brandExact, senderTrust, hideJunkAvatarImages };
 }

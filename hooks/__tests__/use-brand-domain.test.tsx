@@ -70,7 +70,8 @@ describe('useBrandDomain', () => {
     function Sender({ email }: { email: ReturnType<typeof message> }) {
       return <Avatar email={email.from?.[0]?.email ?? undefined} brandDomain={useBrandDomain(email)} />;
     }
-    const { container } = render(<Sender email={message('bob@example.org')} />);
-    expect(container.querySelector('img')?.getAttribute('src')).toBe('/api/bimi?domain=example.org');
+    // Fork: example.org is on the avatar's freemail list, which never gets a logo.
+    const { container } = render(<Sender email={message('news@brand.org', 'mx.example; dmarc=pass header.from=brand.org')} />);
+    expect(container.querySelector('img')?.getAttribute('src')).toBe('/api/bimi?domain=brand.org');
   });
 });

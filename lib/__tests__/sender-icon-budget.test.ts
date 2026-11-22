@@ -141,7 +141,8 @@ describe('a lookup that finds the drawing busy', () => {
     for (const finish of drawing.pending.splice(0)) finish();
     await Promise.all(first);
     await vi.advanceTimersByTimeAsync(60_000);
-    const later = await bimi(request('/api/bimi?domain=waiting-brand.example', context('mia@mail.example')));
+    // Fork: a logo without a mark certificate is answered only for a Trusted Sender.
+    const later = await bimi(request('/api/bimi?domain=waiting-brand.example&trusted=1', context('mia@mail.example')));
     expect(later.headers.get('x-bulwark-bimi')).toBe('self-asserted');
   });
 });

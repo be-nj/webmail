@@ -737,7 +737,7 @@
     "external_content_warning": "图片和外部内容已被屏蔽",
     "external_content_label": "外部内容",
     "load_external_content": "加载图片",
-    "trust_sender": "始终信任此发件人",
+    "trust_sender": "始终加载此发件人的图片",
     "trust_domain": "始终信任 @{domain}",
     "sender_check": {
       "unverified_label": "发件人未经验证",
@@ -1109,6 +1109,17 @@
     "read_aloud_resume": "继续",
     "read_aloud_stop": "停止朗读",
     "reader_view": "阅读视图",
+    "impersonation_warning": {
+      "title": "并非来自您信任的发件人",
+      "description": "此邮件声称来自您信任的发件人 {address}，但未通过发件人验证。它很可能不是由对方发送的。"
+    },
+    "sender_trust": {
+      "mark": "标记为受信任",
+      "unmark": "移除信任标记",
+      "label": "受信任的发件人",
+      "trusted": "受信任的发件人 – 发件人验证通过",
+      "impersonated": "冒充受信任的发件人 – 发件人验证失败"
+    },
     "partly_signed": "此邮件的一部分不在其签名范围内。",
     "partly_signed_show_all": "全部显示"
   },
@@ -2461,15 +2472,22 @@
         "block": "始终阻止",
         "allow": "始终允许"
       },
+      "marked_senders": {
+        "label": "受信任的发件人",
+        "description": "您亲自标记的发件人。发件人验证通过时，其邮件会显示握手标志。",
+        "modal_title": "受信任的发件人",
+        "empty_title": "暂无受信任的发件人",
+        "empty_description": "打开该发件人的邮件，在详细信息中点击“标记为受信任”。"
+      },
       "trusted_senders": {
-        "label": "受信任发件人",
+        "label": "始终加载图片的发件人",
         "description": "管理自动加载图像的发件人",
         "count_zero": "无",
         "count_one": "1 位发件人",
         "count_other": "{count} 位发件人",
-        "modal_title": "受信任发件人",
-        "empty_title": "尚无受信任发件人",
-        "empty_description": "查看包含被阻止图像的邮件时，单击\"始终信任此发件人\"将其添加到此处。",
+        "modal_title": "始终加载图片的发件人",
+        "empty_title": "暂无发件人",
+        "empty_description": "查看图片被阻止的邮件时，点击“始终加载此发件人的图片”即可添加到这里。回复某人也会添加对方。",
         "add_manually": "手动添加",
         "add_button": "添加",
         "add_placeholder": "输入邮箱地址 或 @example.com",
@@ -3156,6 +3174,10 @@
         "backup_description": "在浏览器和设备之间保留您的设置。",
         "fix": "修复问题",
         "fix_description": "当视图看起来过时或有误，或者您想重新开始时。"
+      },
+      "sender_bimi_logos": {
+        "label": "发件人品牌徽标 (BIMI)",
+        "description": "显示发件人域名发布的品牌徽标 (BIMI)，仅用于通过发件人验证的邮件"
       }
     },
     "sidebar_apps": {

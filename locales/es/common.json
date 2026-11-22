@@ -737,7 +737,7 @@
     "external_content_warning": "Las imágenes y el contenido externo han sido bloqueados",
     "external_content_label": "Contenido externo",
     "load_external_content": "Cargar imágenes",
-    "trust_sender": "Confiar siempre en este remitente",
+    "trust_sender": "Cargar siempre las imágenes de este remitente",
     "trust_domain": "Confiar siempre en @{domain}",
     "sender_check": {
       "unverified_label": "Remitente no verificado",
@@ -1109,6 +1109,17 @@
     "read_aloud_resume": "Reanudar",
     "read_aloud_stop": "Detener la lectura",
     "reader_view": "Vista de lectura",
+    "impersonation_warning": {
+      "title": "No es de tu remitente de confianza",
+      "description": "Este mensaje dice venir de {address}, uno de tus remitentes de confianza, pero no superó la verificación del remitente. Lo más probable es que no lo haya enviado."
+    },
+    "sender_trust": {
+      "mark": "Marcar como de confianza",
+      "unmark": "Quitar marca de confianza",
+      "label": "Remitente de confianza",
+      "trusted": "Remitente de confianza – verificación del remitente superada",
+      "impersonated": "Dice ser un remitente de confianza – la verificación del remitente falló"
+    },
     "partly_signed": "Una parte de este mensaje no está cubierta por su firma.",
     "partly_signed_show_all": "Mostrar todo"
   },
@@ -2468,15 +2479,22 @@
         "block": "Bloquear siempre",
         "allow": "Permitir siempre"
       },
+      "marked_senders": {
+        "label": "Remitentes de confianza",
+        "description": "Remitentes que has marcado tú. Sus mensajes muestran un apretón de manos cuando la verificación del remitente es correcta.",
+        "modal_title": "Remitentes de confianza",
+        "empty_title": "Aún no hay remitentes de confianza",
+        "empty_description": "Abre un mensaje del remitente y haz clic en «Marcar como de confianza» en sus detalles."
+      },
       "trusted_senders": {
-        "label": "Remitentes de Confianza",
+        "label": "Cargar siempre las imágenes de",
         "description": "Administre remitentes cuyas imágenes se cargan automáticamente",
         "count_zero": "Ninguno",
         "count_one": "1 remitente",
         "count_other": "{count} remitentes",
-        "modal_title": "Remitentes de Confianza",
-        "empty_title": "Aún no hay remitentes de confianza",
-        "empty_description": "Al ver un correo con imágenes bloqueadas, haga clic en \"Confiar siempre en este remitente\" para agregarlo aquí.",
+        "modal_title": "Cargar siempre las imágenes de",
+        "empty_title": "Aún no hay remitentes",
+        "empty_description": "Al ver un correo con imágenes bloqueadas, haz clic en «Cargar siempre las imágenes de este remitente» para añadirlo aquí. Responder a alguien también lo añade.",
         "add_manually": "Agregar remitente manualmente",
         "add_button": "Agregar",
         "add_placeholder": "Ingrese dirección de correo o @example.com",
@@ -3163,6 +3181,10 @@
         "backup_description": "Conserve sus ajustes entre navegadores y dispositivos.",
         "fix": "Solucionar problemas",
         "fix_description": "Cuando una vista parece desactualizada o incorrecta, o quiere empezar de cero."
+      },
+      "sender_bimi_logos": {
+        "label": "Logotipos de marca de remitentes (BIMI)",
+        "description": "Mostrar el logotipo de marca que publica el dominio del remitente (BIMI), solo en mensajes que superaron la verificación del remitente"
       }
     },
     "sidebar_apps": {

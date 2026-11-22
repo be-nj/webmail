@@ -2396,6 +2396,17 @@
     "read_aloud_resume": "อ่านต่อ",
     "read_aloud_stop": "หยุดอ่าน",
     "reader_view": "มุมมองการอ่าน",
+    "impersonation_warning": {
+      "title": "Not from your trusted sender",
+      "description": "This message claims to come from {address}, one of your trusted senders, but failed sender verification. It was most likely not sent by them."
+    },
+    "sender_trust": {
+      "label": "Trusted sender",
+      "trusted": "Trusted sender – sender verification passed",
+      "impersonated": "Claims to be a trusted sender – sender verification failed",
+      "mark": "Mark as trusted",
+      "unmark": "Remove trust mark"
+    },
     "partly_signed": "บางส่วนของข้อความนี้ไม่ได้รับการรับรองด้วยลายมือชื่อดิจิทัล",
     "partly_signed_show_all": "แสดงทั้งหมด"
   },
@@ -6119,6 +6130,13 @@
         "label": "ลายเซ็น",
         "description": "แต่ละที่อยู่อีเมลมีลายเซ็นของตนเอง แก้ไขลายเซ็นร่วมกับที่อยู่อีเมลของคุณ",
         "button": "ที่อยู่อีเมล"
+      },
+      "marked_senders": {
+        "label": "Trusted senders",
+        "description": "Senders you marked yourself. Their messages show a handshake when the sender check passes.",
+        "modal_title": "Trusted senders",
+        "empty_title": "No trusted senders yet",
+        "empty_description": "Open a message from the sender and click \"Mark as trusted\" in its details."
       }
     },
     "account": {
@@ -6655,6 +6673,10 @@
         "backup_description": "รักษาการตั้งค่าของคุณไว้ข้ามเบราว์เซอร์และอุปกรณ์ต่างๆ",
         "fix": "แก้ไขปัญหา",
         "fix_description": "เมื่อมุมมองดูไม่อัปเดตหรือไม่ถูกต้อง หรือเมื่อคุณต้องการเริ่มต้นใหม่"
+      },
+      "sender_bimi_logos": {
+        "label": "Sender Brand Logos (BIMI)",
+        "description": "Show the logo of brands whose mark is certified for the sender domain (BIMI with a verified mark certificate), only on messages that passed sender verification. Never for freemail providers."
       }
     },
     "sidebar_apps": {

@@ -737,7 +737,7 @@
     "external_content_warning": "Les images et le contenu externe ont été bloqués",
     "external_content_label": "Contenu externe",
     "load_external_content": "Charger les images",
-    "trust_sender": "Toujours faire confiance à cet expéditeur",
+    "trust_sender": "Toujours charger les images de cet expéditeur",
     "trust_domain": "Toujours faire confiance à @{domain}",
     "sender_check": {
       "unverified_label": "Expéditeur non vérifié",
@@ -1109,6 +1109,17 @@
     "read_aloud_resume": "Reprendre",
     "read_aloud_stop": "Arrêter la lecture",
     "reader_view": "Mode lecture",
+    "impersonation_warning": {
+      "title": "Ne vient pas de votre expéditeur de confiance",
+      "description": "Ce message prétend venir de {address}, l'un de vos expéditeurs de confiance, mais a échoué à la vérification de l'expéditeur. Il n'a très probablement pas été envoyé par lui."
+    },
+    "sender_trust": {
+      "mark": "Marquer comme fiable",
+      "unmark": "Retirer la marque de confiance",
+      "label": "Expéditeur de confiance",
+      "trusted": "Expéditeur de confiance – vérification de l'expéditeur réussie",
+      "impersonated": "Se fait passer pour un expéditeur de confiance – échec de la vérification de l'expéditeur"
+    },
     "partly_signed": "Une partie de ce message n’est pas couverte par sa signature.",
     "partly_signed_show_all": "Tout afficher"
   },
@@ -2466,15 +2477,22 @@
         "block": "Toujours bloquer",
         "allow": "Toujours autoriser"
       },
-      "trusted_senders": {
+      "marked_senders": {
         "label": "Expéditeurs de confiance",
+        "description": "Expéditeurs que vous avez marqués vous-même. Leurs messages affichent une poignée de main lorsque la vérification de l'expéditeur réussit.",
+        "modal_title": "Expéditeurs de confiance",
+        "empty_title": "Aucun expéditeur de confiance pour l'instant",
+        "empty_description": "Ouvrez un message de l'expéditeur et cliquez sur « Marquer comme fiable » dans ses détails."
+      },
+      "trusted_senders": {
+        "label": "Toujours charger les images de",
         "description": "Gérer les expéditeurs dont les images se chargent automatiquement",
         "count_zero": "Aucun",
         "count_one": "1 expéditeur",
         "count_other": "{count} expéditeurs",
-        "modal_title": "Expéditeurs de confiance",
-        "empty_title": "Aucun expéditeur de confiance",
-        "empty_description": "Lorsque vous consultez un email avec des images bloquées, cliquez sur « Toujours faire confiance à cet expéditeur » pour l'ajouter ici.",
+        "modal_title": "Toujours charger les images de",
+        "empty_title": "Aucun expéditeur pour l'instant",
+        "empty_description": "Lorsque vous consultez un email avec des images bloquées, cliquez sur « Toujours charger les images de cet expéditeur » pour l'ajouter ici. Répondre à quelqu'un l'ajoute aussi.",
         "add_manually": "Ajouter manuellement",
         "add_button": "Ajouter",
         "add_placeholder": "Entrez une adresse email ou @example.com",
@@ -3161,6 +3179,10 @@
         "backup_description": "Conservez vos paramètres d'un navigateur et d'un appareil à l'autre.",
         "fix": "Résoudre les problèmes",
         "fix_description": "Quand une vue semble obsolète ou incorrecte, ou pour repartir de zéro."
+      },
+      "sender_bimi_logos": {
+        "label": "Logos de marque des expéditeurs (BIMI)",
+        "description": "Afficher le logo de marque publié par le domaine de l'expéditeur (BIMI), uniquement pour les messages ayant passé la vérification de l'expéditeur"
       }
     },
     "sidebar_apps": {

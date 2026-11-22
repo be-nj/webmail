@@ -326,6 +326,10 @@ export interface SettingsState extends AccessibilitySettings {
   // Privacy & Security
   sessionTimeout: number; // minutes (0 = never)
   trustedSenders: string[]; // Email addresses, or `@domain` entries, that can load external content
+  // Fork: the Trusted Senders (CONTEXT.md) - addresses the reader marked by
+  // hand. Unlike trustedSenders, which "Always load images" and every reply
+  // fill on their own, only these get the Trusted Mark.
+  markedTrustedSenders: string[];
   // Store trusted senders in a dedicated JMAP address book so they sync across
   // devices. On by default; a server without address books keeps the list on
   // the device (contact store: trustedSendersBookUnavailable).
@@ -505,6 +509,7 @@ export interface SettingsState extends AccessibilitySettings {
   disableThreading: boolean; // Show emails as individual messages instead of grouped by conversation
 
   senderFavicons: boolean;
+  senderBimiLogos: boolean; // Show the sender domain's BIMI logo on messages that passed DMARC
   showAvatarsInJunk: boolean; // Show profile images/favicons in the junk folder
   faviconUnreadBadge: boolean; // Badge the browser-tab icon with the inbox unread count
   unreadBadgeAllAccounts: boolean; // That badge (and the desktop tray) counts every signed-in account's inbox, not only the open one
@@ -676,6 +681,8 @@ export interface SettingsState extends AccessibilitySettings {
   // Trusted senders
   addTrustedSender: (email: string) => void;
   removeTrustedSender: (email: string) => void;
+  markTrustedSender: (email: string) => void;
+  unmarkTrustedSender: (email: string) => void;
   isSenderTrusted: (email: string) => boolean;
 
   // Keywords
@@ -805,6 +812,7 @@ export const DEFAULT_SETTINGS = {
   // Privacy & Security
   sessionTimeout: 0, // Never
   trustedSenders: [] as string[],
+  markedTrustedSenders: [] as string[],
   trustedSendersAddressBook: true,
 
   // Calendar
@@ -918,6 +926,7 @@ export const DEFAULT_SETTINGS = {
   disableThreading: false,
 
   senderFavicons: true,
+  senderBimiLogos: true,
   showAvatarsInJunk: false,
   faviconUnreadBadge: true,
   unreadBadgeAllAccounts: true,

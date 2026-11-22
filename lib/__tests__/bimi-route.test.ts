@@ -58,10 +58,10 @@ beforeEach(async () => {
 
 describe('/api/bimi', () => {
   it('answers the logo as a PNG that cannot run anything', async () => {
-    resolve.mockResolvedValue(selfAsserted);
+    resolve.mockResolvedValue(verified);
     const res = await get('domain=brand.org');
     expect(res.headers.get('content-type')).toBe('image/png');
-    expect(res.headers.get('x-bulwark-bimi')).toBe('self-asserted');
+    expect(res.headers.get('x-bulwark-bimi')).toBe('verified');
     expect(res.headers.get('content-security-policy')).toContain('sandbox');
     expect(res.headers.get('cache-control')).toBe('private, max-age=21600');
     expect(Buffer.from(await res.arrayBuffer())).toEqual(PNG);
@@ -121,30 +121,35 @@ describe('/api/bimi', () => {
   });
 
   it('serves a signed-in browser that sends no Sec-Fetch-Site', async () => {
-    resolve.mockResolvedValue(selfAsserted);
+    resolve.mockResolvedValue(verified);
     const res = await get('domain=brand.org', null);
-    expect(res.headers.get('x-bulwark-bimi')).toBe('self-asserted');
+    expect(res.headers.get('x-bulwark-bimi')).toBe('verified');
   });
 
   // The mobile app loads logos with its native HTTP client and no webmail session.
   it('serves the logo, and only the logo, to a client without a session that sends no browser headers', async () => {
     session.signedIn = false;
-    resolve.mockResolvedValue(selfAsserted);
+    resolve.mockResolvedValue(verified);
     const res = await get('domain=brand.org', null);
     expect(res.status).toBe(200);
-    expect(res.headers.get('x-bulwark-bimi')).toBe('self-asserted');
+    expect(res.headers.get('x-bulwark-bimi')).toBe('verified');
     expect(res.headers.get('cache-control')).toBe('private, max-age=21600');
     expect((await get('domain=brand.org&format=json', null)).status).toBe(401);
   });
 
-  it('drops self-published logos when the admin requires a mark certificate', async () => {
-    await setConfig({ bimiRequireCertificate: true });
+  // Fork (docs/adr/0001): any domain can point its record at someone else's logo.
+  it('drops self-published logos', async () => {
     resolve.mockResolvedValue(selfAsserted);
     expect((await get('domain=brand.org')).headers.get('x-bulwark-bimi')).toBe('missing');
     expect(await (await get('domain=brand.org&format=json')).json()).toEqual({ status: 'none' });
 
     resolve.mockResolvedValue(verified);
     expect((await get('domain=brand.org')).headers.get('x-bulwark-bimi')).toBe('verified');
+  });
+
+  it("answers the record's own picture for a trusted sender", async () => {
+    resolve.mockResolvedValue(selfAsserted);
+    expect((await get('domain=brand.org&trusted=1')).headers.get('x-bulwark-bimi')).toBe('self-asserted');
   });
 
   it('describes what backs the logo in JSON', async () => {

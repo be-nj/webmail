@@ -36,11 +36,25 @@ describe('settings search index (English messages)', () => {
     expect(descriptionKeyFor('calendar.settings.calendar_free_scroll', en)).toBe('calendar.settings.calendar_free_scroll_desc');
   });
 
+  it('lists each setting under the page that draws it', () => {
+    expect(labelsFor('calendar')).toContain('Free scrolling');
+    expect(labelsFor('calendar')).toContain('Show week numbers');
+    expect(labelsFor('notifications')).toContain('Unread count on the tab and app icon');
+    // settings-24 (2026-11-04): sender pictures, remote images and trusted
+    // senders moved from Message list and Reading to the new Privacy page.
+    expect(labelsFor('privacy')).toContain('Sender brand logos (BIMI)');
+    expect(labelsFor('message_list')).toContain('Clear search when switching folders');
+    expect(labelsFor('privacy')).toContain('Always load images from');
+    expect(labelsFor('composing')).toContain('Undo send');
+    expect(labelsFor('general')).toContain('Time zone');
+    expect(labelsFor('organize')).toContain('Nested tags');
+  });
+
   // SET-5: whole namespaces were indexed, so results led to pages without
   // the row (Sender Favicons under Backup & reset, Phone under Contacts,
   // Default Mail Program under Composing) or showed "Level {n} criterion".
   it('does not list settings a page does not draw', () => {
-    expect(labelsFor('backup')).not.toContain('Sender favicons');
+    expect(labelsFor('backup')).not.toContain('Sender brand logos (BIMI)');
     expect(labelsFor('backup')).not.toContain('Keyboard shortcuts');
     expect(labelsFor('contacts')).not.toContain('Phone');
     expect(labelsFor('composing')).not.toContain('Default Mail Program');
@@ -71,7 +85,7 @@ describe('settings search index (English messages)', () => {
   it('marks the rows the Advanced switch hides', () => {
     const advanced = settingsSubResults(en, 'message_list', 'Bulwark').filter((r) => r.advanced).map((r) => r.label);
     expect(advanced).toContain('Emails per page');
-    expect(settingsSubResults(en, 'privacy', 'Bulwark').filter((r) => r.advanced).map((r) => r.label)).not.toContain('Pictures from company websites');
+    expect(settingsSubResults(en, 'privacy', 'Bulwark').filter((r) => r.advanced).map((r) => r.label)).not.toContain('Sender brand logos (BIMI)');
   });
 });
 

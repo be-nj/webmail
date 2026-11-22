@@ -86,8 +86,8 @@ describe('SETTINGS_SCHEMA', () => {
       if (!isAllowedSettingValue(entry, value)) refused.push(`${entry.key}=${JSON.stringify(value)}`);
     }
     // The questions before a delete are off by default; a plugin may turn them on, not off.
-    // Sender favicons are on by default; a plugin may only switch them off.
-    expect(refused.sort()).toEqual(['confirmBulkDelete=false', 'confirmDelete=false', 'senderFavicons=true']);
+    // Sender favicons and brand logos are on by default; a plugin may only switch them off.
+    expect(refused.sort()).toEqual(['confirmBulkDelete=false', 'confirmDelete=false', 'senderBimiLogos=true', 'senderFavicons=true']);
   });
 
   it('marks presets, third-party rows and the inverted switch', () => {

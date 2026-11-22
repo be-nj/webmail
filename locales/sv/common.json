@@ -737,7 +737,7 @@
     "external_content_warning": "Bilder och externt innehåll har blockerats",
     "external_content_label": "Externt innehåll",
     "load_external_content": "Läs in bilder",
-    "trust_sender": "Lita alltid på den här avsändaren",
+    "trust_sender": "Läs alltid in bilder från den här avsändaren",
     "trust_domain": "Lita alltid på @{domain}",
     "sender_check": {
       "unverified_label": "Overifierad avsändare",
@@ -1109,6 +1109,17 @@
     "read_aloud_resume": "Fortsätt",
     "read_aloud_stop": "Sluta läsa",
     "reader_view": "Läsarläge",
+    "impersonation_warning": {
+      "title": "Inte från din betrodda avsändare",
+      "description": "Det här meddelandet påstår sig komma från {address}, en av dina betrodda avsändare, men klarade inte avsändarkontrollen. Det skickades med största sannolikhet inte därifrån."
+    },
+    "sender_trust": {
+      "label": "Betrodd avsändare",
+      "trusted": "Betrodd avsändare – avsändarkontrollen godkänd",
+      "impersonated": "Utger sig för att vara en betrodd avsändare – avsändarkontrollen misslyckades",
+      "mark": "Markera som betrodd",
+      "unmark": "Ta bort markeringen"
+    },
     "partly_signed": "En del av det här meddelandet omfattas inte av dess signatur.",
     "partly_signed_show_all": "Visa allt"
   },
@@ -2471,14 +2482,14 @@
         "allow": "Tillåt alltid"
       },
       "trusted_senders": {
-        "label": "Betrodda avsändare",
+        "label": "Läs alltid in bilder från",
         "description": "Hantera avsändare vars bilder läses in automatiskt",
         "count_zero": "Inga",
         "count_one": "1 avsändare",
         "count_other": "{count} avsändare",
-        "modal_title": "Betrodda avsändare",
-        "empty_title": "Inga betrodda avsändare än",
-        "empty_description": "När du visar ett e-postmeddelande med blockerade bilder klickar du på ”Lita alltid på den här avsändaren” för att lägga till dem här.",
+        "modal_title": "Läs alltid in bilder från",
+        "empty_title": "Inga avsändare än",
+        "empty_description": "När du visar ett e-postmeddelande med blockerade bilder klickar du på ”Läs alltid in bilder från den här avsändaren” för att lägga till dem här. Den du svarar läggs också till.",
         "add_manually": "Lägg till avsändare manuellt",
         "add_button": "Lägg till",
         "add_placeholder": "Ange e-postadress eller @example.com",
@@ -2633,6 +2644,13 @@
         "label": "Signaturer",
         "description": "Varje e-postadress har sin egen signatur. Redigera dem tillsammans med dina adresser.",
         "button": "E-postadresser"
+      },
+      "marked_senders": {
+        "label": "Betrodda avsändare",
+        "description": "Avsändare du har markerat själv. Deras meddelanden visar ett handslag när avsändarkontrollen är godkänd.",
+        "modal_title": "Betrodda avsändare",
+        "empty_title": "Inga betrodda avsändare än",
+        "empty_description": "Öppna ett meddelande från avsändaren och klicka på ”Markera som betrodd” i dess detaljer."
       }
     },
     "account": {
@@ -3169,6 +3187,10 @@
         "backup_description": "Behåll dina inställningar mellan webbläsare och enheter.",
         "fix": "Åtgärda problem",
         "fix_description": "När en vy ser inaktuell eller fel ut, eller när du vill börja om."
+      },
+      "sender_bimi_logos": {
+        "label": "Avsändares varumärkeslogotyper (BIMI)",
+        "description": "Visa logotypen för varumärken vars märke är certifierat för avsändardomänen (BIMI med märkescertifikat), bara på meddelanden som klarade avsändarkontrollen. Aldrig för gratisleverantörer av e-post."
       }
     },
     "sidebar_apps": {

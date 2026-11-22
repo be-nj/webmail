@@ -149,7 +149,7 @@ export const SHARED_SETTINGS = [
   'unifiedCrossAccount', 'includeGroupInUnified', 'enableCrossUnreadView', 'enableCrossStarredView', 'enableCrossAllView',
   'tintListRowsByAccount', 'showAccountDot', 'showSharedMailAccounts', 'compactSharedMailboxes', 'showAdvancedSettings',
   'dateLocale', 'protocolOpenMode', 'startApp', 'showOnboardingOnNewDevices',
-  'mvInboxType', 'mvUnreadSectionSize', 'messageListOrderScope', 'tintListRowsByTag', 'senderFavicons', 'showAvatarsInJunk',
+  'mvInboxType', 'mvUnreadSectionSize', 'messageListOrderScope', 'tintListRowsByTag', 'senderFavicons', 'senderBimiLogos', 'showAvatarsInJunk',
   'hoverActions', 'hoverActionsMode', 'hoverActionsCorner', 'swipeRightAction', 'swipeLeftAction',
   'searchDefaultScope', 'clearSearchOnFolderChange',
   'messageSpacing', 'alwaysCollapseQuotes', 'showConversationInReader', 'attachmentImagePreviewsEnabled', 'hideInlineImageAttachments', 'attachmentActions',

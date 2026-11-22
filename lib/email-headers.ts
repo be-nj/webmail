@@ -98,7 +98,13 @@ export function envelopeAlignment(auth: AuthenticationResults, fromEmail: string
   return { result: envelope.result, aligned: !envelope.domain || (!!domain && alignedWith(domain, envelope.domain)) };
 }
 
-function domainOf(address: string): string | undefined {
+/**
+ * The domain of an address: the text after its last `@`, as DMARC reads it
+ * (and as Stalwart does). "x@paypal.com@evil.com" is evil.com. Everything
+ * that ties a domain to a DMARC verdict must read it this way, or a pass
+ * for one domain can lend its standing to another.
+ */
+export function domainOf(address: string): string | undefined {
   const domain = address.slice(address.lastIndexOf('@') + 1).trim().toLowerCase().replace(/\.$/, '');
   // A dot with something on both sides, and nothing that can't be in a
   // domain; two checks, as one pattern splits a long name at every dot.

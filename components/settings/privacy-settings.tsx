@@ -6,13 +6,11 @@ import { useSettingsStore } from '@/stores/settings-store';
 import { usePolicyStore } from '@/stores/policy-store';
 import { useContactStore, useTrustedSendersInBook } from '@/stores/contact-store';
 import { useAuthStore } from '@/stores/auth-store';
-import { useFaviconRefreshStore } from '@/stores/favicon-refresh-store';
-import { toast } from '@/stores/toast-store';
 import { useNoThirdPartyTraffic, useRemoteContentBlockedByOrg } from '@/hooks/use-third-party-mode';
 import { IS_LITE } from '@/lib/lite';
 import { TrustedSendersModal } from '@/components/trusted-senders-modal';
 import { Button } from '@/components/ui/button';
-import { ChevronRight, RefreshCw } from '@/components/icons';
+import { ChevronRight } from '@/components/icons';
 import { SettingsSection, SettingItem, Select, ToggleSwitch } from './settings-section';
 import { DesktopTelemetrySettings } from './desktop-telemetry-settings';
 import { AppLockSettings } from './app-lock-settings';
@@ -33,8 +31,9 @@ function RemoteContentSection() {
   const t = useTranslations('settings.email_behavior');
   const tPage = useTranslations('settings.reading_page');
   const [showTrustedModal, setShowTrustedModal] = useState(false);
+  const [showMarksModal, setShowMarksModal] = useState(false);
   const { isSettingLocked, isSettingHidden, isFeatureEnabled } = usePolicyStore();
-  const { externalContentPolicy, trustedSenders, trustedSendersAddressBook, updateSetting } = useSettingsStore();
+  const { externalContentPolicy, trustedSenders, markedTrustedSenders, trustedSendersAddressBook, updateSetting } = useSettingsStore();
   const { trustedSenderEmails, trustedSendersLoaded, trustedSendersBookUnavailable, loadTrustedSendersBook } = useContactStore();
   const inBook = useTrustedSendersInBook();
   const tBook = useTranslations('trusted_senders_book');
@@ -60,8 +59,7 @@ function RemoteContentSection() {
     updateSetting('trustedSendersAddressBook', checked);
   };
 
-  const trustedCount = () => {
-    const count = inBook ? new Set([...trustedSenderEmails, ...trustedSenders]).size : trustedSenders.length;
+  const trustedCount = (count = inBook ? new Set([...trustedSenderEmails, ...trustedSenders]).size : trustedSenders.length) => {
     if (count === 0) return t('trusted_senders.count_zero');
     if (count === 1) return t('trusted_senders.count_one');
     return t('trusted_senders.count_other', { count });
@@ -112,10 +110,28 @@ function RemoteContentSection() {
         </SettingItem>
       )}
 
+      {/* Fork: the Trusted Senders behind the Trusted Mark, kept apart from
+          the image list above, which fills itself from replies and from
+          "Always load images from this sender". */}
+      <SettingItem label={t('marked_senders.label')} description={t('marked_senders.description')}>
+        <button
+          onClick={() => setShowMarksModal(true)}
+          className="flex items-center gap-2 px-3 py-1.5 bg-muted hover:bg-accent rounded-md transition-colors"
+        >
+          <span className="text-sm text-foreground">{trustedCount(markedTrustedSenders.length)}</span>
+          <ChevronRight className="w-4 h-4 text-muted-foreground rtl:rotate-180" />
+        </button>
+      </SettingItem>
+
       <TrustedSendersModal
         isOpen={showTrustedModal}
         onClose={() => setShowTrustedModal(false)}
         readOnly={remoteBlockedByOrg}
+      />
+      <TrustedSendersModal
+        list="marks"
+        isOpen={showMarksModal}
+        onClose={() => setShowMarksModal(false)}
       />
     </SettingsSection>
   );
@@ -167,38 +183,23 @@ function ReadReceiptsSection() {
 }
 
 /**
- * Sender pictures fetched from senders' websites (a section of Message list
- * before). They come from the /api/favicon proxy, absent in the static Lite
- * build, and from an outside service, so not in the no-third-party mode (#903).
+ * Sender brand logos (a section of Message list before). They come from the
+ * /api/bimi route, absent in the static Lite build, and from outside hosts,
+ * so not in the no-third-party mode (#903). The fork shows no favicons
+ * (docs/adr/0001).
  */
 function SenderPicturesSection() {
   const tPage = useTranslations('settings.message_list');
   const tAdvanced = useTranslations('settings.advanced');
-  const tP2 = useTranslations('uxp2_settings');
   const faviconsAllowed = !useNoThirdPartyTraffic();
-  const refreshFavicons = useFaviconRefreshStore((s) => s.refresh);
-  const { senderFavicons, showAvatarsInJunk, updateSetting } = useSettingsStore();
+  const { senderBimiLogos, showAvatarsInJunk, updateSetting } = useSettingsStore();
   const { isSettingLocked, isSettingHidden } = usePolicyStore();
   return (
     <SettingsSection id="senders" title={tPage('sections.senders')}>
-      {!IS_LITE && faviconsAllowed && !isSettingHidden('senderFavicons') && (
-        // Named like its section, "Sender pictures", not "favicons" (settings-p2-18).
-        <SettingItem label={tP2('sender_favicons.label')} description={tP2('sender_favicons.description')} locked={isSettingLocked('senderFavicons')}>
-          <ToggleSwitch checked={senderFavicons} onChange={(checked) => updateSetting('senderFavicons', checked)} />
-        </SettingItem>
-      )}
-
-      {!IS_LITE && faviconsAllowed && senderFavicons && (
-        <SettingItem nested label={tAdvanced('sender_favicons.refresh_label')} description={tAdvanced('sender_favicons.refresh_description')}>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => { refreshFavicons(); toast.success(tAdvanced('sender_favicons.refresh_done')); }}
-            className="text-xs h-7"
-          >
-            <RefreshCw className="w-3.5 h-3.5 me-1" />
-            {tAdvanced('sender_favicons.refresh_button')}
-          </Button>
+      {/* Brand logos come from /api/bimi, absent in the static Lite build. */}
+      {!IS_LITE && faviconsAllowed && !isSettingHidden('senderBimiLogos') && (
+        <SettingItem label={tAdvanced('sender_bimi_logos.label')} description={tAdvanced('sender_bimi_logos.description')} locked={isSettingLocked('senderBimiLogos')}>
+          <ToggleSwitch checked={senderBimiLogos} onChange={(checked) => updateSetting('senderBimiLogos', checked)} />
         </SettingItem>
       )}
 

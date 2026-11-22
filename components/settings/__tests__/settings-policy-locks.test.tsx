@@ -236,7 +236,7 @@ const PAGES: Page[] = [
       'request_read_receipt.label': 'requestReadReceiptDefault',
       'request_dsn.label': 'requestDsnDefault',
       'read_receipt_response.label': 'readReceiptResponse',
-      'sender_favicons.label': 'senderFavicons',
+      'sender_bimi_logos.label': 'senderBimiLogos',
       'show_avatars_in_junk.label': 'showAvatarsInJunk',
     },
   },

@@ -737,7 +737,7 @@
     "external_content_warning": "Imaginile și conținutul extern au fost blocate",
     "external_content_label": "Conținut extern",
     "load_external_content": "Încărcați imagini",
-    "trust_sender": "Aveți întotdeauna încredere în acest expeditor",
+    "trust_sender": "Încarcă întotdeauna imaginile de la acest expeditor",
     "trust_domain": "Aveți întotdeauna încredere în @{domain}",
     "sender_check": {
       "unverified_label": "Expeditor neverificat",
@@ -1109,6 +1109,17 @@
     "read_aloud_resume": "Reluați",
     "read_aloud_stop": "Opriți citirea",
     "reader_view": "Vizualizare pentru citire",
+    "impersonation_warning": {
+      "title": "Nu este de la expeditorul tău de încredere",
+      "description": "Acest mesaj pretinde că vine de la {address}, unul dintre expeditorii tăi de încredere, dar nu a trecut verificarea expeditorului. Cel mai probabil nu a fost trimis de acesta."
+    },
+    "sender_trust": {
+      "mark": "Marchează ca de încredere",
+      "unmark": "Elimină marcajul de încredere",
+      "label": "Expeditor de încredere",
+      "trusted": "Expeditor de încredere – verificarea expeditorului a reușit",
+      "impersonated": "Se dă drept expeditor de încredere – verificarea expeditorului a eșuat"
+    },
     "partly_signed": "O parte din acest mesaj nu este acoperită de semnătura sa.",
     "partly_signed_show_all": "Afișează tot"
   },
@@ -2465,15 +2476,22 @@
         "block": "Blocați întotdeauna",
         "allow": "Permiteți întotdeauna"
       },
-      "trusted_senders": {
+      "marked_senders": {
         "label": "Expeditori de încredere",
+        "description": "Expeditori pe care i-ați marcat chiar dumneavoastră. Mesajele lor arată o strângere de mână când verificarea expeditorului trece.",
+        "modal_title": "Expeditori de încredere",
+        "empty_title": "Încă niciun expeditor de încredere",
+        "empty_description": "Deschideți un mesaj de la expeditor și faceți clic pe „Marchează ca de încredere” în detaliile lui."
+      },
+      "trusted_senders": {
+        "label": "Încarcă întotdeauna imaginile de la",
         "description": "Gestionați expeditorii ale căror imagini se încarcă automat",
         "count_zero": "Niciunul",
         "count_one": "1 expeditor",
         "count_other": "{count} expeditori",
-        "modal_title": "Expeditori de încredere",
-        "empty_title": "Nu există încă expeditori de încredere",
-        "empty_description": "Când vizualizați un e-mail cu imagini blocate, faceți clic pe „Aveți întotdeauna încredere în acest expeditor” pentru a le adăuga aici.",
+        "modal_title": "Încarcă întotdeauna imaginile de la",
+        "empty_title": "Încă niciun expeditor",
+        "empty_description": "Când vizualizați un e-mail cu imagini blocate, faceți clic pe „Încarcă întotdeauna imaginile de la acest expeditor” pentru a-l adăuga aici. Și răspunsul către cineva îl adaugă.",
         "add_manually": "Adăugați expeditorul manual",
         "add_button": "Adăugați",
         "add_placeholder": "Introduceți adresa de e-mail sau @example.com",
@@ -3164,6 +3182,10 @@
         "backup_description": "Păstrați-vă setările între browsere și dispozitive.",
         "fix": "Rezolvarea problemelor",
         "fix_description": "Când o vizualizare pare învechită sau greșită, sau vreți să o luați de la capăt."
+      },
+      "sender_bimi_logos": {
+        "label": "Logouri de marcă ale expeditorilor (BIMI)",
+        "description": "Afișează logoul de marcă publicat de domeniul expeditorului (BIMI), doar la mesajele care au trecut verificarea expeditorului"
       }
     },
     "sidebar_apps": {

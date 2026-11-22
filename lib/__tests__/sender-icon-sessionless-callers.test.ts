@@ -161,15 +161,17 @@ describe('the pool that sessionless clients share', () => {
     for (const [address, headers] of [['192.0.2.40', ANDROID], ['192.0.2.41', IOS]] as const) {
       const res = await bimi(sessionless('/api/bimi?domain=brand.example', address, headers));
       expect(res.status).toBe(200);
-      expect(res.headers.get('x-bulwark-bimi')).toBe('self-asserted');
-      expect(res.headers.get('cache-control')).toBe('private, max-age=21600');
+      // Fork: without a mark certificate there is no logo, and the app can't mark
+      // a Trusted Sender. The lookup is shared all the same.
+      expect(res.headers.get('x-bulwark-bimi')).toBe('missing');
+      expect(res.headers.get('cache-control')).toBe('private, max-age=3600');
       expect(Buffer.from(await res.arrayBuffer()).subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
     }
     // Each app has its own lookup: neither is told what the other asked for.
     expect(lookups('brand.example')).toBe(2);
     expect(fetchPublicUrl).toHaveBeenCalledTimes(2);
     const again = await bimi(sessionless('/api/bimi?domain=brand.example', '192.0.2.40', ANDROID));
-    expect(again.headers.get('x-bulwark-bimi')).toBe('self-asserted');
+    expect(again.headers.get('x-bulwark-bimi')).toBe('missing');
     expect(lookups('brand.example')).toBe(2);
   }, 30_000);
 

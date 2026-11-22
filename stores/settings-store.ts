@@ -285,6 +285,19 @@ export const useSettingsStore = create<SettingsState>()(
         return get().trustedSenders.some(entry => entry === emailAddress || trustsDomainOf(entry, emailAddress));
       },
 
+      markTrustedSender: (email: string) => {
+        const address = trustedSenderAddress(email);
+        const current = get().markedTrustedSenders;
+        if (address && !current.includes(address)) {
+          set({ markedTrustedSenders: [...current, address] });
+        }
+      },
+
+      unmarkTrustedSender: (email: string) => {
+        const address = trustedSenderAddress(email);
+        set({ markedTrustedSenders: get().markedTrustedSenders.filter(e => e !== address) });
+      },
+
       // Keyword methods. Each edit makes the list the user's own, so an
       // admin default no longer replaces it (#1612).
       addKeyword: (keyword: KeywordDefinition) => {

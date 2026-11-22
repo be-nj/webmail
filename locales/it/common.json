@@ -737,7 +737,7 @@
     "external_content_warning": "Le immagini e i contenuti esterni sono stati bloccati",
     "external_content_label": "Contenuti esterni",
     "load_external_content": "Carica immagini",
-    "trust_sender": "Considera sempre attendibile questo mittente",
+    "trust_sender": "Carica sempre le immagini di questo mittente",
     "trust_domain": "Considera sempre attendibile @{domain}",
     "sender_check": {
       "unverified_label": "Mittente non verificato",
@@ -1109,6 +1109,17 @@
     "read_aloud_resume": "Riprendi",
     "read_aloud_stop": "Interrompi la lettura",
     "reader_view": "Modalità lettura",
+    "impersonation_warning": {
+      "title": "Non proviene dal tuo mittente attendibile",
+      "description": "Questo messaggio afferma di provenire da {address}, uno dei tuoi mittenti attendibili, ma non ha superato la verifica del mittente. Molto probabilmente non è stato inviato da lui."
+    },
+    "sender_trust": {
+      "mark": "Contrassegna come attendibile",
+      "unmark": "Rimuovi contrassegno di fiducia",
+      "label": "Mittente attendibile",
+      "trusted": "Mittente attendibile – verifica del mittente superata",
+      "impersonated": "Si spaccia per un mittente attendibile – verifica del mittente non riuscita"
+    },
     "partly_signed": "Una parte di questo messaggio non è coperta dalla sua firma.",
     "partly_signed_show_all": "Mostra tutto"
   },
@@ -2464,15 +2475,22 @@
         "block": "Blocca sempre",
         "allow": "Consenti sempre"
       },
-      "trusted_senders": {
+      "marked_senders": {
         "label": "Mittenti attendibili",
+        "description": "Mittenti che hai contrassegnato tu. I loro messaggi mostrano una stretta di mano quando la verifica del mittente riesce.",
+        "modal_title": "Mittenti attendibili",
+        "empty_title": "Ancora nessun mittente attendibile",
+        "empty_description": "Apri un messaggio del mittente e fai clic su \"Contrassegna come attendibile\" nei dettagli."
+      },
+      "trusted_senders": {
+        "label": "Carica sempre le immagini di",
         "description": "Gestisci i mittenti le cui immagini si caricano automaticamente",
         "count_zero": "Nessuno",
         "count_one": "1 mittente",
         "count_other": "{count} mittenti",
-        "modal_title": "Mittenti attendibili",
-        "empty_title": "Nessun mittente attendibile ancora",
-        "empty_description": "Durante la visualizzazione di un messaggio con immagini bloccate, clicca \"Considera sempre attendibile questo mittente\" per aggiungerlo qui.",
+        "modal_title": "Carica sempre le immagini di",
+        "empty_title": "Ancora nessun mittente",
+        "empty_description": "Quando visualizzi un'email con immagini bloccate, fai clic su \"Carica sempre le immagini di questo mittente\" per aggiungerlo qui. Anche rispondere a qualcuno lo aggiunge.",
         "add_manually": "Aggiungi mittente manualmente",
         "add_button": "Aggiungi",
         "add_placeholder": "Inserisci indirizzo email o @example.com",
@@ -3159,6 +3177,10 @@
         "backup_description": "Conserva le impostazioni tra browser e dispositivi.",
         "fix": "Risolvere i problemi",
         "fix_description": "Quando una vista sembra obsoleta o sbagliata, o vuoi ricominciare da capo."
+      },
+      "sender_bimi_logos": {
+        "label": "Loghi del marchio dei mittenti (BIMI)",
+        "description": "Mostra il logo del marchio pubblicato dal dominio del mittente (BIMI), solo nei messaggi che hanno superato la verifica del mittente"
       }
     },
     "sidebar_apps": {

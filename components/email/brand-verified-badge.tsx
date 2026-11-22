@@ -50,14 +50,14 @@ function fetchInfo(query: string): Promise<BimiInfo> {
  */
 export function BrandVerifiedBadge({ domain, exact = false, className }: { domain?: string; exact?: boolean; className?: string }) {
   const t = useTranslations('email_viewer.brand_logo');
-  const senderFavicons = useSettingsStore((s) => s.senderFavicons);
+  const senderBimiLogos = useSettingsStore((s) => s.senderBimiLogos);
   useNoThirdPartyTraffic();
   const reach = useBrandReach(domain, exact);
   // As the avatar's request: a refresh of the sender icons asks anew.
   const refreshedAt = useFaviconRefreshStore((s) => s.refreshedAt);
   const query = domain ? `${brandQuery(domain, reach)}${refreshedAt ? `&v=${refreshedAt}` : ''}` : '';
   const missing = useBrandLogoMissing(domain, reach);
-  const enabled = !!domain && !missing && !IS_LITE && senderFavicons && senderFaviconsAllowed();
+  const enabled = !!domain && !missing && !IS_LITE && senderBimiLogos && senderFaviconsAllowed();
   const [info, setInfo] = useState<{ domain: string; info: BimiInfo } | null>(null);
   // Where the open line goes, from the badge's place on screen; null is closed.
   const [placement, setPlacement] = useState<CSSProperties | null>(null);

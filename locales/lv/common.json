@@ -737,7 +737,7 @@
     "external_content_warning": "Attēli un ārējais saturs ir bloķēts",
     "external_content_label": "Ārējais saturs",
     "load_external_content": "Ielādēt attēlus",
-    "trust_sender": "Vienmēr uzticēties šim sūtītājam",
+    "trust_sender": "Vienmēr ielādēt šī sūtītāja attēlus",
     "trust_domain": "Vienmēr uzticēties @{domain}",
     "sender_check": {
       "unverified_label": "Nepārbaudīts sūtītājs",
@@ -1109,6 +1109,17 @@
     "read_aloud_resume": "Turpināt",
     "read_aloud_stop": "Beigt nolasīšanu",
     "reader_view": "Lasīšanas skats",
+    "impersonation_warning": {
+      "title": "Nav no jūsu uzticamā sūtītāja",
+      "description": "Šis ziņojums apgalvo, ka ir no {address}, viena no jūsu uzticamajiem sūtītājiem, taču nav izturējis sūtītāja pārbaudi. Visticamāk, to nav sūtījis viņš."
+    },
+    "sender_trust": {
+      "mark": "Atzīmēt kā uzticamu",
+      "unmark": "Noņemt uzticamības atzīmi",
+      "label": "Uzticams sūtītājs",
+      "trusted": "Uzticams sūtītājs – sūtītāja pārbaude izturēta",
+      "impersonated": "Uzdodas par uzticamu sūtītāju – sūtītāja pārbaude neizdevās"
+    },
     "partly_signed": "Daļu no šī ziņojuma neaptver tā paraksts.",
     "partly_signed_show_all": "Rādīt visu"
   },
@@ -2461,15 +2472,22 @@
         "block": "Vienmēr bloķēt",
         "allow": "Vienmēr atļaut"
       },
+      "marked_senders": {
+        "label": "Uzticami sūtītāji",
+        "description": "Sūtītāji, kurus atzīmējāt paši. Viņu ziņojumos redzams rokasspiediens, ja sūtītāja pārbaude ir veiksmīga.",
+        "modal_title": "Uzticami sūtītāji",
+        "empty_title": "Vēl nav uzticamu sūtītāju",
+        "empty_description": "Atveriet sūtītāja ziņojumu un tā detaļās noklikšķiniet uz “Atzīmēt kā uzticamu”."
+      },
       "trusted_senders": {
-        "label": "Uzticamie sūtītāji",
+        "label": "Vienmēr ielādēt attēlus no",
         "description": "Pārvaldiet sūtītājus, kuru attēli tiek ielādēti automātiski",
         "count_zero": "Nav",
         "count_one": "1 sūtītājs",
         "count_other": "{count} sūtītāji",
-        "modal_title": "Uzticamie sūtītāji",
-        "empty_title": "Nav uzticamo sūtītāju",
-        "empty_description": "Skatot vēstuli ar bloķētiem attēliem, nospiediet \"Vienmēr uzticēties\", lai pievienotu sūtītāju šeit.",
+        "modal_title": "Vienmēr ielādēt attēlus no",
+        "empty_title": "Vēl nav sūtītāju",
+        "empty_description": "Skatot e-pastu ar bloķētiem attēliem, noklikšķiniet uz “Vienmēr ielādēt šī sūtītāja attēlus”, lai pievienotu to šeit. Arī atbildot kādam, tas tiek pievienots.",
         "add_manually": "Pievienot sūtītāju manuāli",
         "add_button": "Pievienot",
         "add_placeholder": "Ievadiet e-pasta adresi vai @example.com",
@@ -3156,6 +3174,10 @@
         "backup_description": "Saglabājiet iestatījumus dažādās pārlūkprogrammās un ierīcēs.",
         "fix": "Problēmu novēršana",
         "fix_description": "Ja skats izskatās novecojis vai nepareizs, vai vēlaties sākt no jauna."
+      },
+      "sender_bimi_logos": {
+        "label": "Sūtītāju zīmolu logotipi (BIMI)",
+        "description": "Rādīt sūtītāja domēna publicēto zīmola logotipu (BIMI) tikai ziņojumos, kas izturējuši sūtītāja pārbaudi"
       }
     },
     "sidebar_apps": {

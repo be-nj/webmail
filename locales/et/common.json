@@ -1109,6 +1109,17 @@
     "read_aloud_resume": "Jätka",
     "read_aloud_stop": "Lõpeta ettelugemine",
     "reader_view": "Lugemisvaade",
+    "impersonation_warning": {
+      "title": "Not from your trusted sender",
+      "description": "This message claims to come from {address}, one of your trusted senders, but failed sender verification. It was most likely not sent by them."
+    },
+    "sender_trust": {
+      "mark": "Mark as trusted",
+      "unmark": "Remove trust mark",
+      "label": "Trusted sender",
+      "trusted": "Trusted sender – sender verification passed",
+      "impersonated": "Claims to be a trusted sender – sender verification failed"
+    },
     "partly_signed": "Osa sellest kirjast ei ole selle allkirjaga kaetud.",
     "partly_signed_show_all": "Näita kõike"
   },
@@ -2625,6 +2636,13 @@
         "label": "Allkirjad",
         "description": "Igal e-posti aadressil on oma allkiri. Muuda neid koos oma aadressidega.",
         "button": "E-posti aadressid"
+      },
+      "marked_senders": {
+        "label": "Trusted senders",
+        "description": "Senders you marked yourself. Their messages show a handshake when the sender check passes.",
+        "modal_title": "Trusted senders",
+        "empty_title": "No trusted senders yet",
+        "empty_description": "Open a message from the sender and click \"Mark as trusted\" in its details."
       }
     },
     "account": {
@@ -3161,6 +3179,10 @@
         "backup_description": "Säilita oma seaded brauserite ja seadmete vahel.",
         "fix": "Probleemide lahendamine",
         "fix_description": "Kui vaade tundub aegunud või vale või soovid otsast alustada."
+      },
+      "sender_bimi_logos": {
+        "label": "Sender Brand Logos (BIMI)",
+        "description": "Show the logo of brands whose mark is certified for the sender domain (BIMI with a verified mark certificate), only on messages that passed sender verification. Never for freemail providers."
       }
     },
     "sidebar_apps": {

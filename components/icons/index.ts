@@ -135,6 +135,7 @@ export {
   IconH2 as Heading2,
   IconHash as Hash,
   IconHeart as Heart,
+  IconHeartHandshake as HeartHandshake,
   IconHeartRateMonitor as HeartRateMonitor,
   IconHelpCircle as HelpCircle,
   IconHighlight as Highlighter,

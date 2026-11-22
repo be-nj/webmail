@@ -737,7 +737,7 @@
     "external_content_warning": "Billeder og eksternt indhold er blevet blokeret",
     "external_content_label": "Eksternt indhold",
     "load_external_content": "Indlæs billeder",
-    "trust_sender": "Stol altid på denne afsender",
+    "trust_sender": "Indlæs altid billeder fra denne afsender",
     "trust_domain": "Stol altid på @{domain}",
     "sender_check": {
       "unverified_label": "Ubekræftet afsender",
@@ -1109,6 +1109,17 @@
     "read_aloud_resume": "Fortsæt",
     "read_aloud_stop": "Stop oplæsning",
     "reader_view": "Læsevisning",
+    "impersonation_warning": {
+      "title": "Ikke fra din betroede afsender",
+      "description": "Denne besked foregiver at komme fra {address}, en af dine betroede afsendere, men bestod ikke afsenderbekræftelsen. Den er højst sandsynligt ikke sendt af dem."
+    },
+    "sender_trust": {
+      "mark": "Markér som betroet",
+      "unmark": "Fjern tillidsmarkering",
+      "label": "Betroet afsender",
+      "trusted": "Betroet afsender – afsenderbekræftelse bestået",
+      "impersonated": "Udgiver sig for at være en betroet afsender – afsenderbekræftelse mislykkedes"
+    },
     "partly_signed": "En del af denne besked er ikke dækket af dens signatur.",
     "partly_signed_show_all": "Vis alt"
   },
@@ -2462,15 +2473,22 @@
         "block": "Bloker altid",
         "allow": "Tillad altid"
       },
-      "trusted_senders": {
+      "marked_senders": {
         "label": "Betroede afsendere",
+        "description": "Afsendere, du selv har markeret. Deres beskeder viser et håndtryk, når afsenderkontrollen består.",
+        "modal_title": "Betroede afsendere",
+        "empty_title": "Ingen betroede afsendere endnu",
+        "empty_description": "Åbn en besked fra afsenderen, og klik på \"Markér som betroet\" i dens detaljer."
+      },
+      "trusted_senders": {
+        "label": "Indlæs altid billeder fra",
         "description": "Administrér afsendere hvis billeder indlæses automatisk",
         "count_zero": "Ingen",
         "count_one": "1 afsender",
         "count_other": "{count} afsendere",
-        "modal_title": "Betroede afsendere",
-        "empty_title": "Ingen betroede afsendere endnu",
-        "empty_description": "Når du ser en e-mail med blokerede billeder, klik på \"Stol altid på denne afsender\" for at tilføje dem her.",
+        "modal_title": "Indlæs altid billeder fra",
+        "empty_title": "Ingen afsendere endnu",
+        "empty_description": "Når du ser en e-mail med blokerede billeder, skal du klikke på \"Indlæs altid billeder fra denne afsender\" for at tilføje afsenderen her. Svarer du nogen, bliver de også tilføjet.",
         "add_manually": "Tilføj afsender manuelt",
         "add_button": "Tilføj",
         "add_placeholder": "Indtast e-mailadresse eller @example.com",
@@ -3157,6 +3175,10 @@
         "backup_description": "Behold dine indstillinger på tværs af browsere og enheder.",
         "fix": "Løs problemer",
         "fix_description": "Når en visning ser forældet eller forkert ud, eller du vil starte forfra."
+      },
+      "sender_bimi_logos": {
+        "label": "Afsenderes brandlogoer (BIMI)",
+        "description": "Vis det brandlogo, som afsenderens domæne offentliggør (BIMI), kun på beskeder, der har bestået afsenderbekræftelse"
       }
     },
     "sidebar_apps": {

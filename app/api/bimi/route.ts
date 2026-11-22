@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { configManager } from '@/lib/admin/config-manager';
 import { isNoThirdPartyTrafficOn, thirdPartyRefusal } from '@/lib/admin/third-party-mode';
 import { bimiResolver, type BimiAnswer, type BimiIndicator } from '@/lib/bimi/lookup';
 import { publicDomain } from '@/lib/security/public-domain';
@@ -28,6 +27,12 @@ import { lookupLease, NO_STORE, NOT_NOW_PNG, senderIconAccess, TRANSPARENT_PNG }
  * For the webmail's own signed-in pages, and the logo itself for the mobile
  * app (lib/sender-icon-access.ts), so answers may be kept by the client but
  * never by a cache shared by users.
+ *
+ * Fork: a logo a mark certificate backs is answered to anyone. The picture
+ * a BIMI record merely points at is whatever the domain chooses, so paypa1.de
+ * can publish PayPal's logo and pass DMARC for its own name: that one only
+ * with &trusted=1, which the avatar sends for a Trusted Sender, whose exact
+ * address passed DMARC for its own domain (docs/adr/0001).
  */
 
 const IMAGE_HEADERS = {
@@ -36,15 +41,9 @@ const IMAGE_HEADERS = {
   'Content-Security-Policy': "default-src 'none'; sandbox",
 };
 
-// Short enough that switching "Require a mark certificate" reaches browsers
-// the same day.
+// A domain that gives up its logo must not keep it for long.
 const LOGO_MAX_AGE = 6 * 60 * 60;
 const MISSING_MAX_AGE = 60 * 60;
-
-async function requireCertificate(): Promise<boolean> {
-  await configManager.ensureLoaded();
-  return configManager.get<boolean>('bimiRequireCertificate', false) === true;
-}
 
 function info(indicator: BimiIndicator | null, deferred: boolean): BimiInfo {
   if (!indicator) return deferred ? { status: 'none', notNow: true } : { status: 'none' };
@@ -65,6 +64,8 @@ export async function GET(request: NextRequest) {
   if (asJson && access.caller.sessionless) {
     return new NextResponse(null, { status: 401, headers: NO_STORE });
   }
+  // Only the signed-in mail view marks Trusted Senders; the app gets certified logos.
+  const trusted = request.nextUrl.searchParams.get('trusted') === '1' && !access.caller.sessionless;
   if (!domain) {
     return new NextResponse(null, { status: 400, headers: NO_STORE });
   }
@@ -80,7 +81,7 @@ export async function GET(request: NextRequest) {
     await lease.release();
   }
   let indicator = answer.indicator;
-  if (indicator && indicator.status !== 'verified' && await requireCertificate()) indicator = null;
+  if (indicator && indicator.status !== 'verified' && !trusted) indicator = null;
   // Not now (too many lookups running, this caller's budget or running
   // lookups are used up, or the drawing was busy): the next request asks again.
   const cacheControl = (maxAge: number) => (answer.deferred ? NO_STORE['Cache-Control'] : `private, max-age=${maxAge}`);

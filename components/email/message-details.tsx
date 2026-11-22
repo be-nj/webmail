@@ -8,11 +8,12 @@ import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/date-format";
 import { formatFileSize } from "@/lib/file-size";
 import { getSecurityStatus, getSenderVerification, isImportedMessage, spamVerdictTone, type extractListHeaders } from "@/lib/email-headers";
-import { AlertTriangle, ShieldCheck, ChevronDown, ChevronUp, ShieldAlert, CheckCircle, CircleDashed } from "@/components/icons";
+import { AlertTriangle, ShieldCheck, ChevronDown, ChevronUp, HeartHandshake, ShieldAlert, CheckCircle, CircleDashed } from "@/components/icons";
+import { passedDmarcForFrom, senderTrustSignal } from "@/lib/sender-trust";
+import { useIsTrustedSender } from "@/hooks/use-trusted-sender";
 import { PluginSlot } from "@/components/plugins/plugin-slot";
 import { BreakableAddress } from "@/components/ui/breakable-address";
 import { sameAddress, shownSender } from "@/lib/sender-name";
-import { BrandVerifiedBadge } from "@/components/email/brand-verified-badge";
 import { ExternalSenderChip } from "./external-sender-chip";
 import { ReceivedLabelChip } from "./received-label-chip";
 import { RecipientPopover } from "./recipient-popover";
@@ -372,6 +373,11 @@ export function MessageDetailsPanel({
   const isOwn = useIsMe(currentUserEmail);
   const sender = shownSender(email.from?.[0]);
   const { verification: senderVerification, label: senderVerificationLabel, message: senderVerificationMessage } = senderCheckText(email, t);
+  // The Trusted Mark's reason, shown where the other checks are.
+  const isTrustedSender = useIsTrustedSender();
+  const trustSignal = senderTrustSignal(email, isTrustedSender, brandDomain);
+  const markTrustedSender = useSettingsStore((state) => state.markTrustedSender);
+  const unmarkTrustedSender = useSettingsStore((state) => state.unmarkTrustedSender);
   const translateAuthResult = (result?: string) => {
     const r = (result || '').toLowerCase();
     switch (r) {
@@ -456,7 +462,6 @@ export function MessageDetailsPanel({
                   onViewContact={onViewContact}
                   className="text-sm text-start"
                 />
-                <BrandVerifiedBadge domain={brandDomain} exact={brandExact} />
                 <ExternalSenderChip from={email.from} accountId={email.sourceClientAccountId} />
                 <ReceivedLabelChip email={email} />
                 {senderVerification && (
@@ -581,6 +586,20 @@ export function MessageDetailsPanel({
               {auth?.iprev && (
                 <AuthChip name={t('details.iprev')} result={auth.iprev.result} resultLabel={translateAuthResult(auth.iprev.result)} extra={auth.iprev.ip} />
               )}
+              {trustSignal && (
+                <AuthRow
+                  icon={trustSignal === 'trusted'
+                    ? <HeartHandshake className="w-4 h-4 text-primary" />
+                    : <AlertTriangle className="w-4 h-4 text-red-700 dark:text-red-400" />}
+                  name={t('sender_trust.label')}
+                  value={(
+                    <span className={trustSignal === 'trusted' ? "text-primary" : "text-red-700 dark:text-red-400"}>
+                      {translateAuthResult(trustSignal === 'trusted' ? 'pass' : 'fail')}
+                    </span>
+                  )}
+                  tooltip={t(`sender_trust.${trustSignal}`)}
+                />
+              )}
               {email.spamScore !== undefined && (() => {
                 const spamColor = email.spamScore > 5 ? "text-red-700 dark:text-red-400" :
                   email.spamScore > 2 ? "text-amber-700 dark:text-amber-400" :
@@ -595,6 +614,26 @@ export function MessageDetailsPanel({
                 );
               })()}
             </ul>
+            {(() => {
+              // Marking by hand is the only way to a Trusted Sender. Only a
+              // message that proves its From address (aligned DMARC pass)
+              // offers it, so a forgery can't be marked; removing the mark
+              // is always offered.
+              const address = sender?.email?.trim().toLowerCase();
+              if (!address) return null;
+              const marked = isTrustedSender(address);
+              if (!marked && !passedDmarcForFrom(email, brandDomain)) return null;
+              return (
+                <button
+                  type="button"
+                  onClick={() => (marked ? unmarkTrustedSender(address) : markTrustedSender(address))}
+                  className="mt-2 inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
+                >
+                  <HeartHandshake className="w-4 h-4 flex-shrink-0" />
+                  {marked ? t('sender_trust.unmark') : t('sender_trust.mark')}
+                </button>
+              );
+            })()}
             {email.spamLLM && (
               <div className="mt-2 flex items-start gap-2 text-sm" data-plugin-list-avoid="">
                 {spamLLMTone === 'ok' ? <ShieldCheck className="w-4 h-4 mt-0.5 flex-shrink-0 text-green-700 dark:text-green-400" /> :

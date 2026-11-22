@@ -737,7 +737,7 @@
     "external_content_warning": "Bilete og eksternt innhald er blokkert",
     "external_content_label": "Eksternt innhald",
     "load_external_content": "Last inn bilete",
-    "trust_sender": "Stol alltid på denne avsendaren",
+    "trust_sender": "Last alltid inn bilete frå denne avsendaren",
     "trust_domain": "Stol alltid på @{domain}",
     "sender_check": {
       "unverified_label": "Uverifisert avsendar",
@@ -1109,6 +1109,17 @@
     "read_aloud_resume": "Hald fram",
     "read_aloud_stop": "Stopp opplesinga",
     "reader_view": "Lesevisning",
+    "impersonation_warning": {
+      "title": "Ikkje frå den tiltrudde avsendaren din",
+      "description": "Denne meldinga gjev seg ut for å kome frå {address}, ein av dei tiltrudde avsendarane dine, men bestod ikkje avsendarkontrollen. Ho er truleg ikkje send av dei."
+    },
+    "sender_trust": {
+      "label": "Tiltrudd avsendar",
+      "trusted": "Tiltrudd avsendar – avsendarkontrollen er bestått",
+      "impersonated": "Gjev seg ut for å vere ein tiltrudd avsendar – avsendarkontrollen feila",
+      "mark": "Merk som tiltrudd",
+      "unmark": "Fjern tillitsmerket"
+    },
     "partly_signed": "Ein del av denne meldinga er ikkje dekt av signaturen.",
     "partly_signed_show_all": "Vis alt"
   },
@@ -2464,14 +2475,14 @@
         "allow": "Tillat alltid"
       },
       "trusted_senders": {
-        "label": "Tiltrudde avsendarar",
+        "label": "Last alltid inn bilete frå",
         "description": "Administrer avsendarar som får laste inn bileta sine automatisk",
         "count_zero": "Ingen",
         "count_one": "1 avsendar",
         "count_other": "{count} avsendarar",
-        "modal_title": "Tiltrudde avsendarar",
-        "empty_title": "Ingen tiltrudde avsendarar enno",
-        "empty_description": "Når du ser på ein e-post med blokkerte bilete, klikkar du «Stol alltid på denne avsendaren» for å leggje avsendaren til her.",
+        "modal_title": "Last alltid inn bilete frå",
+        "empty_title": "Ingen avsendarar enno",
+        "empty_description": "Når du ser på ein e-post med blokkerte bilete, klikkar du «Last alltid inn bilete frå denne avsendaren» for å leggje avsendaren til her. Svarar du nokon, vert dei òg lagde til.",
         "add_manually": "Legg til avsendar manuelt",
         "add_button": "Legg til",
         "add_placeholder": "Skriv inn e-postadresse eller @example.com",
@@ -2626,6 +2637,13 @@
         "label": "Signaturar",
         "description": "Kvar e-postadresse har sin eigen signatur. Rediger dei saman med adressene dine.",
         "button": "E-postadresser"
+      },
+      "marked_senders": {
+        "label": "Tiltrudde avsendarar",
+        "description": "Avsendarar du har merkt sjølv. Meldingane deira viser eit handtrykk når avsendarkontrollen er bestått.",
+        "modal_title": "Tiltrudde avsendarar",
+        "empty_title": "Ingen tiltrudde avsendarar enno",
+        "empty_description": "Opne ei melding frå avsendaren og klikk «Merk som tiltrudd» i detaljane."
       }
     },
     "account": {
@@ -3162,6 +3180,10 @@
         "backup_description": "Behald innstillingane dine på tvers av nettlesarar og einingar.",
         "fix": "Rett opp problem",
         "fix_description": "Når ei visning ser utdatert eller feil ut, eller du vil starte på nytt."
+      },
+      "sender_bimi_logos": {
+        "label": "Merkevarelogoar for avsendarar (BIMI)",
+        "description": "Vis logoen til merkevarer som har eit sertifisert merke for avsendardomenet (BIMI med stadfesta merkesertifikat), berre på meldingar som har bestått avsendarkontrollen. Aldri for gratis e-posttenester."
       }
     },
     "sidebar_apps": {

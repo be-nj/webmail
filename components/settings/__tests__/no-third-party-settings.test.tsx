@@ -53,18 +53,19 @@ afterEach(() => setNoThirdPartyTraffic(false));
 // Sender pictures, remote content and trusted senders moved from Message
 // list and Reading to Privacy (settings-24, 2026-11-04).
 describe('Settings > Privacy', () => {
-  it('offers sender favicons only while third-party traffic is allowed', () => {
+  // Fork: no favicons; the brand logos (BIMI) are the outside lookup here.
+  it('offers sender brand logos only while third-party traffic is allowed', () => {
     const { unmount } = render(<PrivacySettings />);
-    expect(screen.getByText('sender_favicons.label')).toBeInTheDocument();
+    expect(screen.getByText('sender_bimi_logos.label')).toBeInTheDocument();
     unmount();
     setNoThirdPartyTraffic(true);
     render(<PrivacySettings />);
-    expect(screen.queryByText('sender_favicons.label')).toBeNull();
+    expect(screen.queryByText('sender_bimi_logos.label')).toBeNull();
   });
 
   it('leaves a link to Privacy on Message list', () => {
     render(<MessageListSettings />);
-    expect(screen.queryByText('sender_favicons.label')).toBeNull();
+    expect(screen.queryByText('sender_bimi_logos.label')).toBeNull();
     expect(screen.getByText('senders_label')).toBeInTheDocument();
   });
 });

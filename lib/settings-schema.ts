@@ -236,6 +236,7 @@ const ENTRIES: SettingSchemaEntry[] = [
   bool('showTagChips', 'message_list', `${EB}show_tag_chips.label`),
   // Both make the server fetch the sender's domain: the assistant may only switch them off.
   bool('senderFavicons', 'privacy', 'settings.advanced.sender_favicons.label', { thirdParty: true, only: false }),
+  bool('senderBimiLogos', 'privacy', 'settings.advanced.sender_bimi_logos.label', { thirdParty: true, only: false }),
   bool('showAvatarsInJunk', 'privacy', 'settings.advanced.show_avatars_in_junk.label', { thirdParty: true, only: false }),
   entry('hoverActions', 'message_list', `${EB}hover_actions.label`, {
     type: 'list',
@@ -459,7 +460,7 @@ export const SETTINGS_SCHEMA: Readonly<Record<string, SettingSchemaEntry>> = Obj
  */
 export const DENIED_SETTINGS: readonly string[] = [
   // Privacy: loads remote content, or says who may.
-  'externalContentPolicy', 'trustedSenders', 'trustedSendersAddressBook',
+  'externalContentPolicy', 'trustedSenders', 'markedTrustedSenders', 'trustedSendersAddressBook',
   // Privacy: keeps the people the user writes to in an address book.
   'collectRecipientAddresses',
   // Free text that ends up in file names or in every sent mail.

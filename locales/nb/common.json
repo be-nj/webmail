@@ -737,7 +737,7 @@
     "external_content_warning": "Bilder og eksternt innhold er blokkert",
     "external_content_label": "Eksternt innhold",
     "load_external_content": "Last inn bilder",
-    "trust_sender": "Stol alltid på denne avsenderen",
+    "trust_sender": "Last alltid inn bilder fra denne avsenderen",
     "trust_domain": "Stol alltid på @{domain}",
     "sender_check": {
       "unverified_label": "Ubekreftet avsender",
@@ -1109,6 +1109,17 @@
     "read_aloud_resume": "Fortsett",
     "read_aloud_stop": "Stopp opplesning",
     "reader_view": "Lesevisning",
+    "impersonation_warning": {
+      "title": "Ikke fra din betrodde avsender",
+      "description": "Denne meldingen utgir seg for å komme fra {address}, en av dine betrodde avsendere, men besto ikke avsenderbekreftelsen. Den er sannsynligvis ikke sendt av dem."
+    },
+    "sender_trust": {
+      "label": "Betrodd avsender",
+      "trusted": "Betrodd avsender – avsenderbekreftelse bestått",
+      "impersonated": "Utgir seg for å være en betrodd avsender – avsenderbekreftelse mislyktes",
+      "mark": "Merk som klarert",
+      "unmark": "Fjern klareringsmerke"
+    },
     "partly_signed": "En del av denne meldingen er ikke dekket av signaturen.",
     "partly_signed_show_all": "Vis alt"
   },
@@ -2463,14 +2474,14 @@
         "allow": "Tillat alltid"
       },
       "trusted_senders": {
-        "label": "Pålitelige avsendere",
+        "label": "Last alltid inn bilder fra",
         "description": "Administrer avsendere du alltid vil laste inn bilder fra",
         "count_zero": "Ingen",
         "count_one": "1 avsender",
         "count_other": "{count} avsendere",
-        "modal_title": "Pålitelige avsendere",
-        "empty_title": "Ingen pålitelige avsendere ennå",
-        "empty_description": "Når du ser på en e-post med blokkerte bilder, klikker du «Stol alltid på denne avsenderen» for å legge til avsenderen her.",
+        "modal_title": "Last alltid inn bilder fra",
+        "empty_title": "Ingen avsendere ennå",
+        "empty_description": "Når du ser en e-post med blokkerte bilder, klikker du på «Last alltid inn bilder fra denne avsenderen» for å legge den til her. Svarer du noen, legges de også til.",
         "add_manually": "Legg til avsender manuelt",
         "add_button": "Legg til",
         "add_placeholder": "Skriv inn e-postadresse eller @example.com",
@@ -2625,6 +2636,13 @@
         "label": "Signaturer",
         "description": "Hver e-postadresse har sin egen signatur. Rediger dem sammen med adressene dine.",
         "button": "E-postadresser"
+      },
+      "marked_senders": {
+        "label": "Klarerte avsendere",
+        "description": "Avsendere du har merket selv. Meldingene deres viser et håndtrykk når avsenderkontrollen består.",
+        "modal_title": "Klarerte avsendere",
+        "empty_title": "Ingen klarerte avsendere ennå",
+        "empty_description": "Åpne en melding fra avsenderen og klikk på «Merk som klarert» i detaljene."
       }
     },
     "account": {
@@ -3119,6 +3137,10 @@
         "refresh_description": "Hent nettstedikonene på nytt, for eksempel når en avsender har byttet ikon",
         "refresh_button": "Oppdater",
         "refresh_done": "Avsenderikonene hentes på nytt"
+      },
+      "sender_bimi_logos": {
+        "label": "Avsenderes merkevarelogoer (BIMI)",
+        "description": "Vis merkevarelogoen som avsenderens domene publiserer (BIMI), bare på meldinger som har bestått avsenderbekreftelse"
       },
       "show_avatars_in_junk": {
         "label": "Vis profilbilder i søppelpostmappen",

@@ -38,6 +38,9 @@ import { shownSender } from "@/lib/sender-name";
 import { BreakableAddress } from "@/components/ui/breakable-address";
 import { SenderCheckNotice } from "./sender-check-notice";
 import { useBrandDomain } from "@/hooks/use-brand-domain";
+import { failsSenderCheck, senderTrustSignal } from "@/lib/sender-trust";
+import { useIsTrustedSender } from "@/hooks/use-trusted-sender";
+import { ImpersonationWarning } from "@/components/email/impersonation-warning";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/date-format";
 
@@ -509,6 +512,8 @@ function EmailCard({
   const senderWarning = useSenderWarning(email);
   const brandDomain = useBrandDomain(email);
   const formatAddress = useOwnDomainAddress();
+  const isTrustedSender = useIsTrustedSender();
+  const trustSignal = senderTrustSignal(email, isTrustedSender, brandDomain);
   const isUnread = !email.keywords?.$seen;
   const isStarred = email.keywords?.$flagged;
   // The details the single reader shows behind "Show details", from the ⋮.
@@ -556,6 +561,8 @@ function EmailCard({
             senderWarning={senderWarning}
             brandDomain={brandDomain}
             brandExact={allowExternal}
+            senderTrust={trustSignal}
+            senderTrustLabel={trustSignal ? t(`email_viewer.sender_trust.${trustSignal}`) : undefined}
           />
         )}
         <div className="flex-1 min-w-0">
@@ -631,6 +638,7 @@ function EmailCard({
           )}
           {detailsShown && <ConversationMessageDetails email={email} brandDomain={brandDomain} brandExact={allowExternal} />}
           <SenderCheckNotice email={email} padding="px-4" />
+          {trustSignal === 'impersonated' && sender?.email && <ImpersonationWarning address={sender.email} />}
           <PluginSlot name="reader-below-subject" className="w-full" extraProps={plugin.emailProps} />
           <PluginSlot name="email-banner" className="w-full" extraProps={plugin.emailProps} />
           {plugin.noticesWanted && <PluginReaderNotices email={email} padding="px-4" />}

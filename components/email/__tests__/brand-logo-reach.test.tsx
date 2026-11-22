@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Every place that shows a message asks for its sender's brand logo the same way: a From domain below
 // an organisational one is named for a lookup only when the message's remote content may load.
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Email, Mailbox } from '@/lib/jmap/types';
 
@@ -127,10 +127,9 @@ describe('after the pictures of a message were loaded', () => {
     render(views[name](email));
     expect(asked().some((url) => url.includes('exact'))).toBe(false);
     load();
-    // The logo on screen, and the badge where the header has one.
+    // The logo on screen. Fork: no check mark beside the name, so no badge asks (docs/adr/0001).
     const exact = `/api/bimi?domain=${domainOf(email)}&exact=1`;
     expect([...document.querySelectorAll('img')].map((img) => img.getAttribute('src'))).toContain(exact);
-    if (name !== 'the phone\'s conversation') await waitFor(() => expect(badgeRequests.mock.calls.map(([url]) => url)).toContain(`${exact}&format=json`));
   });
 
   it('the next message in the reader is asked for like any other, from its first draw on', () => {

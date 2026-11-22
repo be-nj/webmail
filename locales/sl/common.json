@@ -737,7 +737,7 @@
     "external_content_warning": "Slike in zunanja vsebina so blokirane",
     "external_content_label": "Zunanja vsebina",
     "load_external_content": "Naloži slike",
-    "trust_sender": "Vedno zaupaj temu pošiljatelju",
+    "trust_sender": "Vedno naloži slike tega pošiljatelja",
     "trust_domain": "Vedno zaupaj @{domain}",
     "sender_check": {
       "unverified_label": "Nepreverjen pošiljatelj",
@@ -1109,6 +1109,17 @@
     "read_aloud_resume": "Nadaljuj",
     "read_aloud_stop": "Ustavi branje",
     "reader_view": "Bralni pogled",
+    "impersonation_warning": {
+      "title": "Ni od vašega zaupanja vrednega pošiljatelja",
+      "description": "To sporočilo naj bi bilo od {address}, enega vaših zaupanja vrednih pošiljateljev, vendar ni prestalo preverjanja pošiljatelja. Najverjetneje ga ni poslal on."
+    },
+    "sender_trust": {
+      "label": "Zaupanja vreden pošiljatelj",
+      "trusted": "Zaupanja vreden pošiljatelj – preverjanje pošiljatelja je uspelo",
+      "impersonated": "Izdaja se za zaupanja vrednega pošiljatelja – preverjanje pošiljatelja ni uspelo",
+      "mark": "Označi kot zaupanja vrednega",
+      "unmark": "Odstrani oznako zaupanja"
+    },
     "partly_signed": "Del tega sporočila ni zajet v njegovem podpisu.",
     "partly_signed_show_all": "Pokaži vse"
   },
@@ -2470,14 +2481,14 @@
         "allow": "Vedno dovoli"
       },
       "trusted_senders": {
-        "label": "Zaupanja vredni pošiljatelji",
+        "label": "Vedno naloži slike od",
         "description": "Upravljajte pošiljatelje, katerih slike se naložijo samodejno",
         "count_zero": "Nobeden",
         "count_one": "1 pošiljatelj",
         "count_other": "Pošiljatelji: {count}",
-        "modal_title": "Zaupanja vredni pošiljatelji",
-        "empty_title": "Ni še zaupanja vrednih pošiljateljev",
-        "empty_description": "Ko si ogledujete sporočilo z blokiranimi slikami, kliknite »Vedno zaupaj temu pošiljatelju«, da ga dodate sem.",
+        "modal_title": "Vedno naloži slike od",
+        "empty_title": "Ni še pošiljateljev",
+        "empty_description": "Ko si ogledujete sporočilo z blokiranimi slikami, kliknite »Vedno naloži slike tega pošiljatelja«, da ga dodate sem. Dodan je tudi vsak, ki mu odgovorite.",
         "add_manually": "Ročno dodaj pošiljatelja",
         "add_button": "Dodaj",
         "add_placeholder": "Vnesite e-poštni naslov ali @example.com",
@@ -2632,6 +2643,13 @@
         "label": "Podpisi",
         "description": "Vsak e-poštni naslov ima svoj podpis. Uredite jih skupaj z naslovi.",
         "button": "E-poštni naslovi"
+      },
+      "marked_senders": {
+        "label": "Zaupanja vredni pošiljatelji",
+        "description": "Pošiljatelji, ki ste jih označili sami. Njihova sporočila prikazujejo stisk rok, ko preverjanje pošiljatelja uspe.",
+        "modal_title": "Zaupanja vredni pošiljatelji",
+        "empty_title": "Ni še zaupanja vrednih pošiljateljev",
+        "empty_description": "Odprite sporočilo pošiljatelja in v njegovih podrobnostih kliknite »Označi kot zaupanja vrednega«."
       }
     },
     "account": {
@@ -3168,6 +3186,10 @@
         "backup_description": "Ohranite nastavitve med brskalniki in napravami.",
         "fix": "Odpravljanje težav",
         "fix_description": "Ko je pogled zastarel ali napačen ali pa želite začeti znova."
+      },
+      "sender_bimi_logos": {
+        "label": "Logotipi blagovnih znamk pošiljateljev (BIMI)",
+        "description": "Prikaži logotip znamk, katerih znamka je potrjena za domeno pošiljatelja (BIMI s potrdilom o znamki), samo pri sporočilih, ki so prestala preverjanje pošiljatelja. Nikoli pri brezplačnih ponudnikih e-pošte."
       }
     },
     "sidebar_apps": {

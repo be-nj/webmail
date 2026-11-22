@@ -737,7 +737,7 @@
     "external_content_warning": "Hình ảnh và nội dung bên ngoài đã bị chặn",
     "external_content_label": "Nội dung bên ngoài",
     "load_external_content": "Tải hình ảnh",
-    "trust_sender": "Luôn tin tưởng người gửi này",
+    "trust_sender": "Luôn tải hình ảnh từ người gửi này",
     "trust_domain": "Luôn tin tưởng @{domain}",
     "sender_check": {
       "unverified_label": "Người gửi chưa được xác minh",
@@ -1109,6 +1109,17 @@
     "read_aloud_resume": "Tiếp tục",
     "read_aloud_stop": "Dừng đọc",
     "reader_view": "Chế độ đọc",
+    "impersonation_warning": {
+      "title": "Không phải từ người gửi tin cậy của bạn",
+      "description": "Thư này tự nhận là đến từ {address}, một trong những người gửi tin cậy của bạn, nhưng không vượt qua bước kiểm tra người gửi. Nhiều khả năng thư không phải do họ gửi."
+    },
+    "sender_trust": {
+      "label": "Người gửi tin cậy",
+      "trusted": "Người gửi tin cậy – đã vượt qua kiểm tra người gửi",
+      "impersonated": "Tự nhận là người gửi tin cậy – kiểm tra người gửi thất bại",
+      "mark": "Đánh dấu là tin cậy",
+      "unmark": "Bỏ dấu tin cậy"
+    },
     "partly_signed": "Một phần của thư này không nằm trong phạm vi chữ ký.",
     "partly_signed_show_all": "Hiện tất cả"
   },
@@ -2468,14 +2479,14 @@
         "allow": "Luôn cho phép"
       },
       "trusted_senders": {
-        "label": "Người gửi đáng tin cậy",
+        "label": "Luôn tải hình ảnh từ",
         "description": "Quản lý những người gửi có hình ảnh được tự động tải",
         "count_zero": "Không có",
         "count_one": "1 người gửi",
         "count_other": "{count} người gửi",
-        "modal_title": "Người gửi đáng tin cậy",
-        "empty_title": "Chưa có người gửi đáng tin cậy",
-        "empty_description": "Khi xem thư có hình ảnh bị chặn, nhấn \"Luôn tin cậy người gửi này\" để thêm họ vào đây.",
+        "modal_title": "Luôn tải hình ảnh từ",
+        "empty_title": "Chưa có người gửi nào",
+        "empty_description": "Khi xem thư có hình ảnh bị chặn, nhấn \"Luôn tải hình ảnh từ người gửi này\" để thêm họ vào đây. Trả lời ai đó cũng sẽ thêm họ vào.",
         "add_manually": "Thêm người gửi thủ công",
         "add_button": "Thêm",
         "add_placeholder": "Nhập địa chỉ email hoặc @example.com",
@@ -2630,6 +2641,13 @@
         "label": "Chữ ký",
         "description": "Mỗi địa chỉ email có chữ ký riêng. Chỉnh sửa chữ ký cùng với các địa chỉ của bạn.",
         "button": "Địa chỉ email"
+      },
+      "marked_senders": {
+        "label": "Người gửi tin cậy",
+        "description": "Những người gửi do chính bạn đánh dấu. Thư của họ hiển thị biểu tượng bắt tay khi vượt qua kiểm tra người gửi.",
+        "modal_title": "Người gửi tin cậy",
+        "empty_title": "Chưa có người gửi tin cậy",
+        "empty_description": "Mở một thư của người gửi và nhấn \"Đánh dấu là tin cậy\" trong phần chi tiết."
       }
     },
     "account": {
@@ -3166,6 +3184,10 @@
         "backup_description": "Giữ cài đặt của bạn trên các trình duyệt và thiết bị.",
         "fix": "Khắc phục sự cố",
         "fix_description": "Khi một chế độ xem có vẻ cũ hoặc sai hoặc bạn muốn bắt đầu lại."
+      },
+      "sender_bimi_logos": {
+        "label": "Logo thương hiệu của người gửi (BIMI)",
+        "description": "Hiển thị logo của thương hiệu có nhãn hiệu được chứng nhận cho tên miền người gửi (BIMI với chứng chỉ nhãn hiệu đã xác minh), chỉ trên thư đã vượt qua kiểm tra người gửi. Không bao giờ áp dụng cho nhà cung cấp email miễn phí."
       }
     },
     "sidebar_apps": {

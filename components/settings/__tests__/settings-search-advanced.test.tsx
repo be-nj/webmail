@@ -56,8 +56,7 @@ async function openResult(query: string, label: string) {
 
 describe('settings search and the Advanced switch', () => {
   it('leaves Advanced off for a row that is not an advanced one', async () => {
-    // settings-p2-18: the row is named like its section now, "Sender pictures".
-    await openResult('company websites', 'Pictures from company websites');
+    await openResult('brand logos', 'Sender brand logos (BIMI)');
     expect(useSettingsStore.getState().showAdvancedSettings).toBe(false);
   });
 

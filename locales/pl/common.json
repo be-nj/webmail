@@ -737,7 +737,7 @@
     "external_content_warning": "Obrazy i treści zewnętrzne zostały zablokowane",
     "external_content_label": "Treści zewnętrzne",
     "load_external_content": "Załaduj obrazy",
-    "trust_sender": "Zawsze ufaj temu nadawcy",
+    "trust_sender": "Zawsze ładuj obrazy od tego nadawcy",
     "trust_domain": "Zawsze ufaj @{domain}",
     "sender_check": {
       "unverified_label": "Niezweryfikowany nadawca",
@@ -1109,6 +1109,17 @@
     "read_aloud_resume": "Wznów",
     "read_aloud_stop": "Zakończ czytanie",
     "reader_view": "Widok do czytania",
+    "impersonation_warning": {
+      "title": "Nie od zaufanego nadawcy",
+      "description": "Ta wiadomość podaje się za wysłaną przez {address}, jednego z Twoich zaufanych nadawców, ale nie przeszła weryfikacji nadawcy. Najprawdopodobniej nie została przez niego wysłana."
+    },
+    "sender_trust": {
+      "mark": "Oznacz jako zaufanego",
+      "unmark": "Usuń oznaczenie zaufania",
+      "label": "Zaufany nadawca",
+      "trusted": "Zaufany nadawca – weryfikacja nadawcy zaliczona",
+      "impersonated": "Podszywa się pod zaufanego nadawcę – weryfikacja nadawcy nieudana"
+    },
     "partly_signed": "Część tej wiadomości nie jest objęta jej podpisem.",
     "partly_signed_show_all": "Pokaż wszystko"
   },
@@ -2462,15 +2473,22 @@
         "block": "Zawsze blokuj",
         "allow": "Zawsze zezwalaj"
       },
-      "trusted_senders": {
+      "marked_senders": {
         "label": "Zaufani nadawcy",
+        "description": "Nadawcy oznaczeni przez Ciebie. Ich wiadomości pokazują uścisk dłoni, gdy weryfikacja nadawcy się powiedzie.",
+        "modal_title": "Zaufani nadawcy",
+        "empty_title": "Brak zaufanych nadawców",
+        "empty_description": "Otwórz wiadomość od nadawcy i kliknij „Oznacz jako zaufanego” w jej szczegółach."
+      },
+      "trusted_senders": {
+        "label": "Zawsze ładuj obrazy od",
         "description": "Zarządzaj nadawcami, których obrazy ładują się automatycznie",
         "count_zero": "Brak",
         "count_one": "1 nadawca",
         "count_other": "{count} nadawców",
-        "modal_title": "Zaufani nadawcy",
-        "empty_title": "Brak zaufanych nadawców",
-        "empty_description": "Podczas wyświetlania wiadomości e-mail z zablokowanymi obrazami kliknij \"Zawsze ufaj temu nadawcy\", aby dodać go tutaj.",
+        "modal_title": "Zawsze ładuj obrazy od",
+        "empty_title": "Brak nadawców",
+        "empty_description": "Podczas oglądania wiadomości z zablokowanymi obrazami kliknij „Zawsze ładuj obrazy od tego nadawcy”, aby dodać go tutaj. Odpowiedź na wiadomość też go dodaje.",
         "add_manually": "Dodaj nadawcę ręcznie",
         "add_button": "Dodaj",
         "add_placeholder": "Wprowadź adres e-mail lub @example.com",
@@ -3157,6 +3175,10 @@
         "backup_description": "Zachowaj ustawienia w różnych przeglądarkach i na różnych urządzeniach.",
         "fix": "Rozwiązywanie problemów",
         "fix_description": "Gdy widok wygląda na nieaktualny lub błędny albo chcesz zacząć od nowa."
+      },
+      "sender_bimi_logos": {
+        "label": "Logo marek nadawców (BIMI)",
+        "description": "Pokazuj logo marki publikowane przez domenę nadawcy (BIMI), tylko w wiadomościach, które przeszły weryfikację nadawcy"
       }
     },
     "sidebar_apps": {

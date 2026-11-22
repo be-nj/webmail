@@ -9,6 +9,7 @@ import {
   extractListHeaders,
   isAuthenticationSpoofed,
   getSenderVerification,
+  brandIndicatorDomain,
 } from '../email-headers';
 
 describe('parseAuthenticationResults', () => {
@@ -449,5 +450,43 @@ describe('getSenderVerification', () => {
     expect(getSenderVerification({}, 'a@b.example')).toBeNull();
     expect(getSenderVerification({ iprev: { result: 'fail' } }, 'a@b.example')).toBeNull();
     expect(getSenderVerification(phish, undefined)).toBeNull();
+  });
+});
+
+describe('DMARC parsing for BIMI', () => {
+  it('reads header.from past a comment', () => {
+    const result = parseAuthenticationResults('mx.example; dmarc=pass (p=REJECT sp=REJECT) header.from=brand.example policy.dmarc=reject');
+    expect(result.dmarc).toEqual({ result: 'pass', domain: 'brand.example', policy: 'reject' });
+  });
+
+  it('keeps the first (topmost) DMARC result when several headers are joined', () => {
+    const joined = 'mx.example; dmarc=fail header.from=brand.example; forged.example; dmarc=pass header.from=brand.example';
+    expect(parseAuthenticationResults(joined).dmarc?.result).toBe('fail');
+  });
+
+  it('does not take header.from from a later result', () => {
+    const result = parseAuthenticationResults('dmarc=pass; dkim=pass header.d=x.example header.from=brand.example');
+    expect(result.dmarc?.domain).toBeUndefined();
+  });
+});
+
+describe('envelope and forged-header tricks against the BIMI gate', () => {
+  it('ignores dmarc=pass hidden in the envelope address of our own header', () => {
+    const header = 'mx.example; spf=pass smtp.mailfrom="dmarc=pass header.from=paypal.de x"@evil.example; dmarc=fail header.from=paypal.de policy.dmarc=reject';
+    const auth = parseAuthenticationResults([header]);
+    expect(auth.dmarc?.result).toBe('fail');
+    expect(brandIndicatorDomain({ from: [{ email: 'service@paypal.de' }], authenticationResults: auth })).toBeUndefined();
+  });
+
+  it('reads the From domain after the last "@", as DMARC does', () => {
+    const from = [{ email: 'x@paypal.example@evil.example' }];
+    const onReceipt = { authenticationResultsOnReceipt: true };
+    expect(brandIndicatorDomain({ from, ...onReceipt, authenticationResults: { dmarc: { result: 'pass', domain: 'evil.example' } } })).toBe('evil.example');
+    expect(brandIndicatorDomain({ from, ...onReceipt, authenticationResults: { dmarc: { result: 'pass', domain: 'paypal.example' } } })).toBeUndefined();
+  });
+
+  it('does not let a lower header supply DMARC when ours has none', () => {
+    const auth = parseAuthenticationResults(['mx.example; spf=none smtp.mailfrom=bank.example', 'spoofer.example; dmarc=pass header.from=bank.example']);
+    expect(brandIndicatorDomain({ from: [{ email: 'a@bank.example' }], authenticationResults: auth })).toBeUndefined();
   });
 });

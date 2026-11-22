@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { Search, Trash2, Plus, UserCheck } from "@/components/icons";
+import { HeartHandshake, Search, Trash2, Plus, UserCheck } from "@/components/icons";
 import { looksLikeEmailAddress } from "@/lib/validation";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -27,15 +27,28 @@ interface TrustedSendersModalProps {
    * cleaned up, but adding senders is pointless and offered nowhere.
    */
   readOnly?: boolean;
+  /**
+   * Fork: `images` is upstream's list of senders whose images load on their
+   * own; `marks` the Trusted Senders the reader marked by hand, the only ones
+   * that get the Trusted Mark. Marks are never kept in the address book.
+   */
+  list?: "images" | "marks";
 }
 
-export function TrustedSendersModal({ isOpen, onClose, readOnly = false }: TrustedSendersModalProps) {
+export function TrustedSendersModal({ isOpen, onClose, readOnly = false, list = "images" }: TrustedSendersModalProps) {
   const t = useTranslations("settings.email_behavior.trusted_senders");
   const tLock = useTranslations("remote_content_lock");
+  const tMarks = useTranslations("settings.email_behavior.marked_senders");
+  const marks = list === "marks";
+  const HeaderIcon = marks ? HeartHandshake : UserCheck;
   const tNotifications = useTranslations("notifications");
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const { trustedSenders, addTrustedSender, removeTrustedSender, trustedSendersAddressBook } = useSettingsStore();
+  const {
+    trustedSenders, addTrustedSender, removeTrustedSender,
+    markedTrustedSenders, markTrustedSender, unmarkTrustedSender,
+  } = useSettingsStore();
+  const trustedSendersAddressBook = useSettingsStore((s) => s.trustedSendersAddressBook) && !marks;
   const {
     trustedSenderEmails,
     trustedSendersLoaded,
@@ -44,7 +57,7 @@ export function TrustedSendersModal({ isOpen, onClose, readOnly = false }: Trust
     addToTrustedSendersBook,
     removeFromTrustedSendersBook,
   } = useContactStore();
-  const inBook = useTrustedSendersInBook();
+  const inBook = useTrustedSendersInBook() && !marks;
   const { client } = useAuthStore();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -61,10 +74,11 @@ export function TrustedSendersModal({ isOpen, onClose, readOnly = false }: Trust
   }, [isOpen, trustedSendersAddressBook, client, trustedSendersLoaded, loadTrustedSendersBook]);
 
   // The book, plus any sender still kept on the device (not filed yet), or
-  // only the device's list where the account can't keep the book.
+  // only the device's list where the account can't keep the book. The marks
+  // are a list of their own.
   const activeSenders = useMemo(
-    () => (inBook ? Array.from(new Set([...trustedSenderEmails, ...trustedSenders])) : trustedSenders),
-    [inBook, trustedSenderEmails, trustedSenders],
+    () => (marks ? markedTrustedSenders : inBook ? Array.from(new Set([...trustedSenderEmails, ...trustedSenders])) : trustedSenders),
+    [marks, markedTrustedSenders, inBook, trustedSenderEmails, trustedSenders],
   );
   const isLoading = inBook && (!trustedSendersLoaded || trustedSendersLoading);
 
@@ -98,7 +112,9 @@ export function TrustedSendersModal({ isOpen, onClose, readOnly = false }: Trust
   // A @domain entry is kept in the local settings list even when individual
   // senders live in the JMAP address book, which holds addresses only (#2328).
   const addSender = async (email: string) => {
-    if (inBook && client && !email.startsWith("@")) {
+    if (marks) {
+      markTrustedSender(email);
+    } else if (inBook && client && !email.startsWith("@")) {
       await addToTrustedSendersBook(client, email);
     } else {
       addTrustedSender(email);
@@ -137,7 +153,9 @@ export function TrustedSendersModal({ isOpen, onClose, readOnly = false }: Trust
   // with Undo that adds the address back.
   const handleRemoveSender = async (email: string) => {
     try {
-      if (inBook && client && !email.startsWith("@")) {
+      if (marks) {
+        unmarkTrustedSender(email);
+      } else if (inBook && client && !email.startsWith("@")) {
         await removeFromTrustedSendersBook(client, email);
       } else {
         removeTrustedSender(email);
@@ -205,7 +223,7 @@ export function TrustedSendersModal({ isOpen, onClose, readOnly = false }: Trust
     <Dialog
       isOpen={isOpen}
       onClose={onClose}
-      title={t("modal_title")}
+      title={marks ? tMarks("modal_title") : t("modal_title")}
       dirty={isAdding && newEmail.trim() !== ""}
       className="max-h-[60vh]"
       bodyClassName="px-0 pb-0 mt-4 border-y border-border"
@@ -236,9 +254,9 @@ export function TrustedSendersModal({ isOpen, onClose, readOnly = false }: Trust
         // empty list or not.
         <EmptyState
           compact
-          icon={UserCheck}
-          title={t("empty_title")}
-          description={t("empty_description")}
+          icon={HeaderIcon}
+          title={marks ? tMarks("empty_title") : t("empty_title")}
+          description={marks ? tMarks("empty_description") : t("empty_description")}
           actions={!isAdding && !readOnly ? (
             <Button size="sm" onClick={() => setIsAdding(true)}>
               <Plus className="w-4 h-4" />

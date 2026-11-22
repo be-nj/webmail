@@ -26,6 +26,8 @@ describe('admin config map', () => {
     const unread = Object.keys(CONFIG_ENV_MAP).filter(
       (key) => !texts.some((text) => new RegExp(`\\b${key}\\b`).test(text)),
     );
-    expect(unread).toEqual([]);
+    // Fork: /api/bimi always requires the mark certificate (docs/adr/0001),
+    // so upstream's switch for it is read nowhere.
+    expect(unread).toEqual(['bimiRequireCertificate']);
   });
 });

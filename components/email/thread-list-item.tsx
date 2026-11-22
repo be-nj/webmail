@@ -605,7 +605,7 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
       selectRangeEmails: state.selectRangeEmails,
       isUnifiedView: state.isUnifiedView,
     })));
-    const { showRecipient, pluginSender, senderWarning, brandDomain, brandExact, hideJunkAvatarImages } = useRowPeople(email, currentMailboxRole, showAvatarsInJunk);
+    const { showRecipient, pluginSender, senderWarning, brandDomain, brandExact, senderTrust: rowTrust, hideJunkAvatarImages } = useRowPeople(email, currentMailboxRole, showAvatarsInJunk);
     const sender = shownSender(showRecipient ? (email.to?.[0] ?? email.from?.[0]) : (pluginSender ?? email.from?.[0]));
     // Every row's checkbox says which message it picks (not "Select emails").
     const selectRowLabel = tBatch('select_row', {
@@ -890,6 +890,8 @@ const SingleEmailItem = React.forwardRef<HTMLDivElement, SingleEmailItemProps>(
                   senderWarning={senderWarning}
                   brandDomain={brandDomain}
                   brandExact={brandExact}
+                  senderTrust={rowTrust}
+                  senderTrustLabel={rowTrust ? t(`sender_trust.${rowTrust}`) : undefined}
                   checked={isChecked}
                   onToggle={handleCheckboxClick}
                   selectLabel={selectRowLabel}
@@ -1246,7 +1248,7 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
     const threadAccountDotColor = threadAccountColor ? cvd(threadAccountColor) : undefined;
     const threadAccountDescription = describeAccount(latestEmail.accountLabel, threadAccount);
     const {
-      showRecipient, pluginSender: threadPluginSender, senderWarning, brandDomain, brandExact, hideJunkAvatarImages,
+      showRecipient, pluginSender: threadPluginSender, senderWarning, brandDomain, brandExact, senderTrust: threadTrust, hideJunkAvatarImages,
     } = useRowPeople(latestEmail, currentMailboxRole, showAvatarsInJunk);
     const displayNames = showRecipient
       ? Array.from(new Set(
@@ -1578,6 +1580,8 @@ const ConversationRow = React.forwardRef<HTMLDivElement, ThreadListItemProps>(
                     senderWarning={senderWarning}
                     brandDomain={brandDomain}
                     brandExact={brandExact}
+                    senderTrust={threadTrust}
+                    senderTrustLabel={threadTrust ? tEmailViewer(`sender_trust.${threadTrust}`) : undefined}
                     checked={isChecked}
                     onToggle={handleThreadCheckboxClick}
                     selectLabel={selectRowLabel}

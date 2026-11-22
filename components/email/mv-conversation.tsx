@@ -47,7 +47,8 @@ import { useSenderWarning } from "@/hooks/use-sender-warning";
 import { usePluginSender } from "@/hooks/use-plugin-sender";
 import { useBrandDomain, useBrandLogo } from "@/hooks/use-brand-domain";
 import { emailKeyFor } from "@/lib/thread-utils";
-import { BrandVerifiedBadge } from "@/components/email/brand-verified-badge";
+import { senderTrustSignal } from "@/lib/sender-trust";
+import { useIsTrustedSender } from "@/hooks/use-trusted-sender";
 import { MessageDetailsPanel, MessageRecipientsLine } from "./message-details";
 
 /**
@@ -141,6 +142,7 @@ export function ConversationDate({ date, timeFormat, variant, className }: { dat
  * snippet. Clicking it unfolds the message in place.
  */
 export function MvConversationCard({ email, onOpen, timeFormat, compact, shortDates, blobSource }: { email: Email; blobSource?: EmailBlobContext; onOpen?: (email: Email) => void; timeFormat: '12h' | '24h'; compact?: boolean; shortDates?: boolean }) {
+  const t = useTranslations('email_viewer');
   const tSidebar = useTranslations('sidebar');
   // A plugin may show another sender than From (onSenderResolve, #633).
   const pluginSender = usePluginSender(email);
@@ -148,6 +150,8 @@ export function MvConversationCard({ email, onOpen, timeFormat, compact, shortDa
   const senderWarning = useSenderWarning(email);
   // A brand logo vouches for From's domain, not for a sender a plugin shows.
   const { brandDomain, brandExact } = useBrandLogo(pluginSender ? undefined : email);
+  const isTrustedSender = useIsTrustedSender();
+  const trustSignal = pluginSender ? null : senderTrustSignal(email, isTrustedSender, brandDomain);
   const unread = !email.keywords?.$seen;
   const { source, canViewSource } = useConversationMessageSource(email, blobSource);
   const drag = useConversationDrag(email, source, canViewSource);
@@ -161,7 +165,7 @@ export function MvConversationCard({ email, onOpen, timeFormat, compact, shortDa
       data-email-id={email.id}
       className={cn("w-full flex items-start py-3 border-t border-border text-start hover:bg-muted/40 transition-colors", compact ? "gap-3 px-4" : "gap-4 px-6")}
     >
-      <Avatar name={sender?.name} email={sender?.email} size="md" className="w-10 h-10 flex-shrink-0" senderWarning={senderWarning} brandDomain={brandDomain} brandExact={brandExact} />
+      <Avatar name={sender?.name} email={sender?.email} size="md" className="w-10 h-10 flex-shrink-0" senderWarning={senderWarning} brandDomain={brandDomain} brandExact={brandExact} senderTrust={trustSignal} senderTrustLabel={trustSignal ? t(`sender_trust.${trustSignal}`) : undefined} />
       <span className="flex-1 min-w-0">
         <span className="flex items-baseline gap-2">
           <span dir="auto" className={cn("text-sm truncate", unread ? "font-bold" : "font-semibold")}>
@@ -242,6 +246,8 @@ export function MvExpandedConversationCard({
   // A brand logo vouches for From's domain, not for a sender a plugin shows.
   const brandDomain = useBrandDomain(pluginSender ? undefined : email);
   const brandExact = externalContent.isAllowed(email);
+  const isTrustedSender = useIsTrustedSender();
+  const trustSignal = pluginSender ? null : senderTrustSignal(email, isTrustedSender, brandDomain);
   const hasBody = !!email.bodyValues;
   const [showDetails, setShowDetails] = useState(false);
   const client = useAuthStore((state) => state.client);
@@ -298,7 +304,7 @@ export function MvExpandedConversationCard({
         data-plugin-list-avoid=""
         className={cn("flex flex-wrap items-start pt-3 pb-2 cursor-pointer", compact ? "gap-3 px-4" : "gap-4 px-6")}
       >
-        <Avatar name={sender?.name} email={sender?.email} size="md" className="w-10 h-10 flex-shrink-0" senderWarning={senderWarning} brandDomain={brandDomain} brandExact={brandExact} />
+        <Avatar name={sender?.name} email={sender?.email} size="md" className="w-10 h-10 flex-shrink-0" senderWarning={senderWarning} brandDomain={brandDomain} brandExact={brandExact} senderTrust={trustSignal} senderTrustLabel={trustSignal ? t(`sender_trust.${trustSignal}`) : undefined} />
         {/* In a narrow pane the buttons go under the sender and recipients rather than squeezing them. */}
         <span className="flex-[1_1_12rem] min-w-0">
           <span className="flex flex-wrap items-baseline gap-x-2">
@@ -306,7 +312,6 @@ export function MvExpandedConversationCard({
               className="text-sm font-semibold"
               name={sender?.name || sender?.email || ''}
               address={sender?.email}
-              badge={<BrandVerifiedBadge domain={brandDomain} exact={brandExact} />}
             />
             {email.isScheduled && (
               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-2xs font-medium bg-primary/10 text-primary shrink-0">

@@ -737,7 +737,7 @@
     "external_content_warning": "Görseller ve harici içerik engellendi",
     "external_content_label": "Dış içerik",
     "load_external_content": "Görselleri yükle",
-    "trust_sender": "Bu gönderene her zaman güven",
+    "trust_sender": "Bu gönderenin resimlerini her zaman yükle",
     "trust_domain": "@{domain} adresine her zaman güven",
     "sender_check": {
       "unverified_label": "Doğrulanmamış gönderen",
@@ -1109,6 +1109,17 @@
     "read_aloud_resume": "Devam et",
     "read_aloud_stop": "Okumayı durdur",
     "reader_view": "Okuma görünümü",
+    "impersonation_warning": {
+      "title": "Güvenilir göndericinizden değil",
+      "description": "Bu ileti, güvenilir göndericilerinizden {address} tarafından geldiğini iddia ediyor ancak gönderen doğrulamasını geçemedi. Büyük olasılıkla onlar tarafından gönderilmedi."
+    },
+    "sender_trust": {
+      "mark": "Güvenilir olarak işaretle",
+      "unmark": "Güven işaretini kaldır",
+      "label": "Güvenilir gönderen",
+      "trusted": "Güvenilir gönderen – gönderen doğrulaması başarılı",
+      "impersonated": "Güvenilir gönderen gibi davranıyor – gönderen doğrulaması başarısız"
+    },
     "partly_signed": "Bu iletinin bir bölümü imzasının kapsamında değil.",
     "partly_signed_show_all": "Tümünü göster"
   },
@@ -2463,15 +2474,22 @@
         "block": "Her zaman engelle",
         "allow": "Her zaman izin ver"
       },
+      "marked_senders": {
+        "label": "Güvenilir gönderenler",
+        "description": "Kendi işaretlediğiniz gönderenler. Gönderen denetimi geçtiğinde iletilerinde el sıkışma simgesi görünür.",
+        "modal_title": "Güvenilir gönderenler",
+        "empty_title": "Henüz güvenilir gönderen yok",
+        "empty_description": "Gönderenin bir iletisini açın ve ayrıntılarında \"Güvenilir olarak işaretle\"ye tıklayın."
+      },
       "trusted_senders": {
-        "label": "Güvenilir Göndericiler",
+        "label": "Resimleri her zaman yükle:",
         "description": "Görsellerinin otomatik yükleneceği göndericileri yönetin",
         "count_zero": "Yok",
         "count_one": "1 gönderici",
         "count_other": "{count} gönderici",
-        "modal_title": "Güvenilir Göndericiler",
-        "empty_title": "Henüz güvenilir gönderici yok",
-        "empty_description": "Engellenen görseller içeren bir e-postayı görüntülerken \"Bu göndericiyi her zaman güven\" seçeneğine tıklayın.",
+        "modal_title": "Resimleri her zaman yükle:",
+        "empty_title": "Henüz gönderen yok",
+        "empty_description": "Engellenmiş resimler içeren bir e-postayı görüntülerken, buraya eklemek için \"Bu gönderenin resimlerini her zaman yükle\"ye tıklayın. Birini yanıtlamak da onu ekler.",
         "add_manually": "Gönderici manuel ekle",
         "add_button": "Ekle",
         "add_placeholder": "E-posta adresi veya @example.com girin",
@@ -3158,6 +3176,10 @@
         "backup_description": "Ayarlarınızı tarayıcılar ve cihazlar arasında koruyun.",
         "fix": "Sorunları giderme",
         "fix_description": "Bir görünüm eski ya da yanlış göründüğünde ya da baştan başlamak istediğinizde."
+      },
+      "sender_bimi_logos": {
+        "label": "Gönderen marka logoları (BIMI)",
+        "description": "Gönderen alan adının yayımladığı marka logosunu (BIMI) yalnızca gönderen doğrulamasını geçen iletilerde göster"
       }
     },
     "sidebar_apps": {

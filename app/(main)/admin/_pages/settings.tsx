@@ -122,8 +122,10 @@ export function SettingsPage() {
           </ConfigNote>
         </SettingsSection>
 
-        <SettingsSection id="bimi" title={nav.section('settings', 'bimi')}>
-          <ConfigToggleItem label={t('bimi_certificate')} description={t('bimi_certificate_description')} configKey="bimiRequireCertificate" value={currentValue('bimiRequireCertificate') as boolean} source={config.bimiRequireCertificate?.source} onChange={handleChange} onRevert={handleRevert} />
+        <SettingsSection id="bimi" title="Brand logos">
+          <ConfigNote>
+            Senders that publish a BIMI record and enforce DMARC get their logo as the sender icon, but only a logo a Verified Mark or Common Mark Certificate backs: a lookalike domain can point its record at someone else&apos;s logo. A logo only the DNS record backs shows just for the reader&apos;s Trusted Senders. This build always works that way, so there is no switch for it (docs/adr/0001).
+          </ConfigNote>
         </SettingsSection>
 
         <SettingsSection id="sender-check" title={nav.section('settings', 'sender-check')}>

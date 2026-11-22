@@ -3,7 +3,7 @@
 import { useState, useCallback, useMemo, useEffect, useReducer } from "react";
 import { useQuietState } from "@/hooks/use-quiet-state";
 import { cn } from "@/lib/cn";
-import { AlertTriangle } from "@/components/icons";
+import { AlertTriangle, HeartHandshake } from "@/components/icons";
 import { blackOrWhiteOn } from "@/lib/color-transform";
 import { useSettingsStore } from "@/stores/settings-store";
 import { useContactStore, getContactPhotoIndex, getSharedContactPhotoIndex, type ContactPhotoRef } from "@/stores/contact-store";
@@ -18,12 +18,14 @@ import { IS_LITE } from "@/lib/lite";
 import { avatarUrlAllowed, sampleAvatarsAllowed } from "@/lib/outgoing-hosts";
 import { senderIconsMayLoad } from "@/lib/third-party-mode";
 import { useNoThirdPartyTraffic } from "@/hooks/use-third-party-mode";
-import { useFaviconRefreshStore, brandLogosSeen, failedFaviconDomains, failedBrandDomains, type NoIconReason } from "@/stores/favicon-refresh-store";
+import { useFaviconRefreshStore, brandLogosSeen, failedBrandDomains, type NoIconReason } from "@/stores/favicon-refresh-store";
 import { useBrandReach } from "@/hooks/use-brand-reach";
 import { brandQuery, failedBrandKey } from "@/lib/brand-lookup";
 import { getRootDomain } from "@/lib/root-domain";
 import { useAuthStore } from "@/stores/auth-store";
 import { forgetSharedPicture, rememberSharedPicture, rememberedSharedPicture } from "@/lib/shared-account-picture";
+import type { SenderTrustSignal } from "@/lib/sender-trust";
+import { domainOf } from "@/lib/email-headers";
 
 const IS_DEV = process.env.NODE_ENV !== "production";
 
@@ -35,6 +37,19 @@ const PERSONAL_DOMAINS = new Set([
   "proton.me", "protonmail.com", "pm.me", "tutanota.com", "tuta.com",
   "zoho.com", "yandex.com", "yandex.ru", "gmx.com", "gmx.net",
   "fastmail.com", "hey.com", "posteo.de", "mailbox.org",
+  "example.com", "example.org",
+]);
+
+// Freemail domains: anyone can hold an address there, so the domain says
+// nothing about the sender and never gets a Brand Logo.
+const FREEMAIL_DOMAINS = new Set([
+  "gmail.com", "googlemail.com", "outlook.com", "outlook.de", "hotmail.com", "hotmail.de",
+  "live.com", "live.de", "msn.com", "yahoo.com", "yahoo.de", "yahoo.fr", "yahoo.co.uk", "yahoo.co.jp",
+  "aol.com", "aol.de", "icloud.com", "me.com", "mac.com", "mail.com", "email.de",
+  "proton.me", "protonmail.com", "pm.me", "tutanota.com", "tutanota.de", "tuta.com", "tuta.io",
+  "zoho.com", "yandex.com", "yandex.ru", "gmx.com", "gmx.net", "gmx.de", "gmx.at", "gmx.ch",
+  "web.de", "t-online.de", "freenet.de", "arcor.de", "online.de", "1und1.de", "vodafonemail.de",
+  "fastmail.com", "hey.com", "posteo.de", "posteo.net", "mailbox.org", "magenta.de",
   "example.com", "example.org",
 ]);
 
@@ -201,9 +216,9 @@ interface AvatarProps {
   contactPhoto?: ContactPhotoRef | null;
   size?: "sm" | "md" | "lg";
   className?: string;
-  /** When true, suppress all image sources (favicons, plugin avatars, profile pics, contact photos) and render initials only. */
+  /** When true, suppress all image sources (brand logos, plugin avatars, profile pics, contact photos) and render initials only. */
   disableImages?: boolean;
-  /** When true, do not fall through to the sender's domain favicon. Use for the user's own account avatar where the mail-provider logo is not meaningful. */
+  /** When true, never show the domain's Brand Logo. Use for the user's own account avatar where the mail-provider logo is not meaningful. */
   disableFavicon?: boolean;
   /** Background color used when no image source resolves. Overrides the hash-based default. */
   fallbackColor?: string;
@@ -229,11 +244,18 @@ interface AvatarProps {
   title?: string | null;
   /** Prefer shared contact cards over personal ones when resolving an email's photo. */
   preferSharedContact?: boolean;
+  /**
+   * What the message says about the sender as a Trusted Sender (see
+   * `senderTrustSignal`): a handshake badge for `trusted`, a red warning badge for
+   * `impersonated`.
+   */
+  senderTrust?: SenderTrustSignal;
+  /** Tooltip for the sender-trust badge; the caller translates it. */
+  senderTrustLabel?: string;
 }
 
-export function Avatar({ name, email, contactPhoto, size = "md", className, disableImages = false, disableFavicon = false, fallbackColor, senderWarning, brandDomain, brandExact = false, title, preferSharedContact = false }: AvatarProps) {
-  const [imgError, setImgError] = useQuietState(false);
-  // After a sender icon didn't show: which ones to skip is in failedBrandDomains and failedFaviconDomains.
+export function Avatar({ name, email, contactPhoto, size = "md", className, disableImages = false, disableFavicon = false, fallbackColor, senderWarning, brandDomain, brandExact = false, title, preferSharedContact = false, senderTrust = null, senderTrustLabel }: AvatarProps) {
+  // After a sender icon didn't show: which ones to skip is in failedBrandDomains.
   const [, drawAgain] = useReducer((n: number) => n + 1, 0);
   // A plugin's picture (Gravatar and the like): remembered, asked for while
   // shown, never waited for (hooks/use-plugin-avatar.ts).
@@ -243,7 +265,7 @@ export function Avatar({ name, email, contactPhoto, size = "md", className, disa
   // A contact photo that downloaded but would not render (an SVG made inert,
   // corrupt bytes) falls through to the next source instead of an empty circle.
   const [failedContactPhoto, setFailedContactPhoto] = useState<string | null>(null);
-  const senderFavicons = useSettingsStore((s) => s.senderFavicons);
+  const senderBimiLogos = useSettingsStore((s) => s.senderBimiLogos);
   const faviconRefreshedAt = useFaviconRefreshStore((s) => s.refreshedAt);
   const contacts = useContactStore((s) => s.contacts);
   // The server's contacts are in: they alone decide a shared account's picture then.
@@ -290,15 +312,11 @@ export function Avatar({ name, email, contactPhoto, size = "md", className, disa
     else if (!photoRef) forgetSharedPicture(pictureLogin, sharedEmail);
   }, [sharedEmail, pictureLogin, contactsSettled, resolvedContactPhoto, photoRef]);
 
-  // A refresh of the sender icons gives a failed favicon another chance.
-  useEffect(() => {
-    setImgError(false);
-  }, [faviconRefreshedAt, setImgError]);
-
-  const domain = email?.split("@")[1]?.toLowerCase();
-  // Use root domain for favicon lookups (e.g. newsletter.example.com → example.com)
-  const faviconDomain = domain ? getRootDomain(domain) : undefined;
-  const domainFailed = faviconDomain ? failedFaviconDomains.has(faviconDomain) : false;
+  // Read the domain the way the DMARC check does (after the last "@"), so
+  // "x@paypal.com@evil.com" passing DMARC for evil.com is evil.com throughout.
+  const domain = email ? domainOf(email) : undefined;
+  // The registrable domain decides freemail (mail.gmx.net is still gmx.net).
+  const rootDomain = domain ? getRootDomain(domain) : undefined;
 
 
   const sizeClasses = {
@@ -313,30 +331,36 @@ export function Avatar({ name, email, contactPhoto, size = "md", className, disa
   };
 
   const profilePic = email && domain ? getProfilePictureUrl(email, domain, devMode, name) : null;
-  // Sender favicons come from the /api/favicon proxy, absent in the static
-  // build and off while third-party traffic is (#903).
-  const showFavicon =
-    !IS_LITE && senderIconsMayLoad() && !disableFavicon && senderFavicons && faviconDomain && !PERSONAL_DOMAINS.has(faviconDomain) && !imgError && !domainFailed;
-
-  // Priority: contact photo > identity provider photo > BIMI logo > plugin avatar (e.g. Gravatar) > custom avatar > profile picture > company favicon > initials
+  // Priority: contact photo > identity provider photo > Brand Logo > plugin avatar (e.g. Gravatar) > custom avatar > profile picture > initials.
+  // There is no favicon fallback: an image the sender's own website serves
+  // proves nothing about the sender (docs/adr/0001).
   // The user's own contact card photo stays first: it is the one they chose here.
   const resolvedAccountPicture = accountPicture && accountPicture !== failedAccountPicture && avatarUrlAllowed(accountPicture) ? accountPicture : null;
   const customAvatar = devMode && email && sampleAvatarsAllowed() ? CUSTOM_AVATARS[email.toLowerCase()] : null;
   // Gravatar and the like are outside hosts: initials instead in the no-third-party mode.
   const pluginAvatar = !pluginAvatarUrl || pluginAvatarUrl === failedPluginAvatar || !avatarUrlAllowed(pluginAvatarUrl) ? null : pluginAvatarUrl;
-  // BIMI logos come from /api/bimi under the same switches as favicons, and
-  // only for the address shown: a thread row may show another participant
-  // than the message whose DMARC pass named the domain.
+  // Brand Logos (CONTEXT.md) come from /api/bimi under the outgoing-host
+  // switches and their own setting: a logo a verified mark certificate backs,
+  // or for a Trusted Sender the picture the domain's BIMI record points at.
+  // Only for the address shown: a thread row may show another participant
+  // than the message whose DMARC pass named the domain. Never for a freemail
+  // domain. A domain without a logo for others may still have one for a
+  // Trusted Sender, so their failures are remembered apart.
   const brandReach = useBrandReach(brandDomain, brandExact);
+  const trustedBrand = senderTrust === "trusted";
+  const brandKey = brandDomain ? `${brandDomain}${trustedBrand ? "#trusted" : ""}` : undefined;
   const showBrand =
-    !IS_LITE && senderIconsMayLoad() && senderFavicons && !!brandDomain && domain === brandDomain && !failedBrandDomains.has(brandDomain)
-    && !failedBrandDomains.has(failedBrandKey(brandDomain, brandReach));
-  const brandSrc = showBrand ? withBasePath(`/api/bimi?${brandQuery(brandDomain!, brandReach)}${faviconRefreshedAt ? `&v=${faviconRefreshedAt}` : ""}`) : null;
+    !IS_LITE && senderIconsMayLoad() && senderBimiLogos && !disableFavicon && !!brandKey && domain === brandDomain
+    && !!rootDomain && !FREEMAIL_DOMAINS.has(rootDomain) && !failedBrandDomains.has(brandKey)
+    && !failedBrandDomains.has(failedBrandKey(brandKey, brandReach));
+  const brandSrc = showBrand
+    ? withBasePath(`/api/bimi?${brandQuery(brandDomain!, brandReach)}${trustedBrand ? "&trusted=1" : ""}${faviconRefreshedAt ? `&v=${faviconRefreshedAt}` : ""}`)
+    : null;
   const photoSrc = resolvedContactPhoto || sharedStandIn || resolvedAccountPicture || brandSrc || pluginAvatar || customAvatar || profilePic || null;
-  const faviconSrc = showFavicon ? withBasePath(`/api/favicon?domain=${encodeURIComponent(faviconDomain!)}${faviconRefreshedAt ? `&v=${faviconRefreshedAt}` : ""}`) : null;
-  const imgSrc = disableImages ? null : (photoSrc || faviconSrc);
-  const isFavicon = imgSrc !== null && imgSrc === faviconSrc;
+  const imgSrc = disableImages ? null : photoSrc;
   const isBrand = imgSrc !== null && imgSrc === brandSrc;
+  // Badges sit on the edge, so the circle must not clip them; the image clips itself.
+  const badge = senderTrust === "impersonated" || senderTrust === "trusted" ? senderTrust : null;
 
   // `reason` matters for a sender icon: a server that says there is none is
   // believed on later visits too, one that says "not now" is asked again soon.
@@ -354,10 +378,10 @@ export function Avatar({ name, email, contactPhoto, size = "md", className, disa
       setFailedAccountPicture(resolvedAccountPicture);
       return;
     }
-    if (brandSrc && brandDomain && imgSrc === brandSrc) {
+    if (brandSrc && brandDomain && brandKey && imgSrc === brandSrc) {
       // The server has the domain's own logo no more: its answer was the organisational domain's.
       const gone = brandReach === "known" && reason === "none";
-      failedBrandDomains.add(failedBrandKey(brandDomain, gone ? "organisation" : brandReach), reason);
+      failedBrandDomains.add(failedBrandKey(brandKey, gone ? "organisation" : brandReach), reason);
       if (gone) brandLogosSeen.delete(brandDomain);
       drawAgain();
       return;
@@ -365,18 +389,13 @@ export function Avatar({ name, email, contactPhoto, size = "md", className, disa
     // If the plugin avatar just failed, mark it and fall through to the next source
     if (pluginAvatar && imgSrc === pluginAvatar) {
       setFailedPluginAvatar(pluginAvatar);
-      return;
     }
-    // A favicon that failed (not a photo or a sample picture): its domain is skipped from now on, or for a while.
-    if (faviconDomain && isFavicon) failedFaviconDomains.add(faviconDomain, reason);
-    if (isFavicon && reason === "not-now") drawAgain();
-    else setImgError(true);
-  }, [imgSrc, pluginAvatar, faviconDomain, isFavicon, resolvedContactPhoto, sharedStandIn, pictureLogin, sharedEmail, resolvedAccountPicture, brandSrc, brandDomain, brandReach, setImgError, setFailedPluginAvatar, setFailedAccountPicture]);
+  }, [imgSrc, pluginAvatar, resolvedContactPhoto, sharedStandIn, pictureLogin, sharedEmail, resolvedAccountPicture, brandSrc, brandDomain, brandKey, brandReach, setFailedPluginAvatar, setFailedAccountPicture]);
 
   // A sender icon is drawn only once it loaded and is a real icon: until
   // then the initials show, never an empty white circle. Other pictures
   // show at once, as before.
-  const waitsForLoad = isFavicon || isBrand;
+  const waitsForLoad = isBrand;
   // The icon lies over the initials and is made visible on the element
   // itself (data-loaded), not through state: a screen of rows whose icons
   // arrive one by one costs no render pass.
@@ -425,8 +444,10 @@ export function Avatar({ name, email, contactPhoto, size = "md", className, disa
       ref={observe}
       data-avatar=""
       className={cn(
-        "rounded-full flex items-center justify-center font-semibold text-white overflow-hidden",
+        "rounded-full flex items-center justify-center font-semibold text-white",
+        badge ? "relative" : "overflow-hidden",
         waitsForLoad && "relative",
+        badge === "impersonated" && "ring-2 ring-red-600 dark:ring-red-500",
         sizeClasses[size],
         className
       )}
@@ -446,7 +467,7 @@ export function Avatar({ name, email, contactPhoto, size = "md", className, disa
           src={imgSrc}
           alt=""
           // Over the initials, on white, and not drawn until it has loaded.
-          className={waitsForLoad ? "absolute inset-0 w-full h-full object-cover bg-white opacity-0 data-[loaded]:opacity-100" : "w-full h-full object-cover"}
+          className={waitsForLoad ? "absolute inset-0 w-full h-full object-cover rounded-full bg-white opacity-0 data-[loaded]:opacity-100" : "w-full h-full object-cover rounded-full"}
           // A row dragged by its avatar drags the row, never the image file
           // (Firefox takes the deepest draggable element).
           draggable={false}
@@ -455,6 +476,26 @@ export function Avatar({ name, email, contactPhoto, size = "md", className, disa
             if (waitsForLoad) settleIcon(e.currentTarget);
           }}
         />
+      )}
+      {badge && (
+        // Trusted: the reader trusts this exact address and the message passed
+        // its sender check - a handshake, not a check mark, so it can't read
+        // as "verified by the platform". Impersonated: a trusted address in
+        // From, but the message failed its check.
+        <span
+          role="img"
+          aria-label={senderTrustLabel}
+          title={senderTrustLabel}
+          data-testid={badge === "trusted" ? "trusted-mark" : "impersonation-mark"}
+          className={cn(
+            "absolute -bottom-0.5 -end-0.5 w-[46%] h-[46%] rounded-full flex items-center justify-center ring-2 ring-background",
+            badge === "trusted" ? "bg-primary text-primary-foreground" : "bg-red-600 text-white",
+          )}
+        >
+          {badge === "trusted"
+            ? <HeartHandshake aria-hidden className="w-[72%] h-[72%]" strokeWidth={2.25} />
+            : <AlertTriangle aria-hidden className="w-[66%] h-[66%]" strokeWidth={2.5} />}
+        </span>
       )}
     </div>
   );
