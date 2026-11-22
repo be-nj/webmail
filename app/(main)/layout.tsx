@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { getLocaleDirection } from "@/i18n/direction";
-import { Hanken_Grotesk } from "next/font/google";
+import { Hanken_Grotesk, Roboto } from "next/font/google";
 import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
@@ -40,6 +40,14 @@ async function resolveRequestLocale(): Promise<string> {
   const seg = pathname.split("/")[1];
   return (locales as readonly string[]).includes(seg) ? seg : await getLocale();
 }
+
+// The app's UI family (fork choice), self-hosted like the others. Scripts
+// Roboto does not cover fall through to the system stack in globals.css.
+const roboto = Roboto({
+  variable: "--font-roboto",
+  subsets: ["latin", "latin-ext", "cyrillic", "greek", "vietnamese"],
+  display: "swap",
+});
 
 // The "Flat fields" theme's family. Not preloaded and no metric-adjusted
 // fallback: the file is only fetched once that theme renders text in it, and
@@ -348,7 +356,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${hankenGrotesk.variable} antialiased`}
+        className={`${hankenGrotesk.variable} ${roboto.variable} antialiased`}
       >
         <ServiceWorkerRegistration />
         <WindowControlsHost />
