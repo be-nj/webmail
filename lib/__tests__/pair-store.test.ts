@@ -371,7 +371,9 @@ describe('an app password no phone picks up, in one process', () => {
     expect(disposed).toEqual([]);
   });
 
-  it('is not handed to the phone when its clean-up note cannot be removed: a restart would delete it', async () => {
+  // Fork: root (the CI job container) writes into a read-only folder anyway,
+  // so the note can always be removed there.
+  it.skipIf(process.getuid?.() === 0)('is not handed to the phone when its clean-up note cannot be removed: a restart would delete it', async () => {
     const pairing = await newCode(await stashGrant(APP_GRANT, OWNER), T0);
     chmodSync(folder(), 0o500);
     try {
