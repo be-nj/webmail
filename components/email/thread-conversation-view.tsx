@@ -38,7 +38,7 @@ import { shownSender } from "@/lib/sender-name";
 import { BreakableAddress } from "@/components/ui/breakable-address";
 import { SenderCheckNotice } from "./sender-check-notice";
 import { useBrandDomain } from "@/hooks/use-brand-domain";
-import { failsSenderCheck, senderTrustSignal } from "@/lib/sender-trust";
+import { senderTrustSignal } from "@/lib/sender-trust";
 import { useIsTrustedSender } from "@/hooks/use-trusted-sender";
 import { ImpersonationWarning } from "@/components/email/impersonation-warning";
 import { Button } from "@/components/ui/button";

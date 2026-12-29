@@ -1,6 +1,6 @@
 # Fork-Notizen
 
-Stand: 17.12.2026. Diese Datei gehört zum Fork `be-nj/webmail` und nicht nach
+Stand: 29.12.2026. Diese Datei gehört zum Fork `be-nj/webmail` und nicht nach
 upstream (`bulwarkmail/webmail`). Sie beantwortet: *Was ist in diesem Fork
 eigen?* und *Was ist noch offen?*
 
@@ -12,7 +12,7 @@ Begründung für „Logos nur aus geprüften Marken, kein Favicon“ in
 
 ## 1. Stand
 
-Arbeitszweig: **`benj/on-1.23.0`** = Upstream `1.23.0` plus die Commits
+Arbeitszweig: **`benj/on-1.26.3`** = Upstream `1.26.3` (Zweig `release/1.26`) plus die Commits
 unten, einer pro Funktion. Live auf `webmail.beckm4nn.de` (Komodo-Stack
 `stalwart`, Dienst `bulwark`), sobald er Default-Branch auf git.beckm4nn.net
 ist; Image-Tag = Commit-Hash.
@@ -25,7 +25,15 @@ sitzt jetzt in `reader-sender-header.tsx`, `mv-conversation.tsx`,
 `hooks/use-cid-blob-urls.ts`, `stores/calendar/slices/events.ts` und
 `stores/settings-state.ts` / `settings-blob.ts`.
 
-Vorgänger bleiben als Referenz liegen: `benj/on-1.21.3` (bis 17.12.2026
+Upstream ab 1.24 hat den Avatar umgebaut (Bild erst nach dem Laden, Logo der
+Organisationsdomain, `brandExact`, Admin-Schalter `bimiRequireCertificate`).
+Der Fork setzt seine Regeln dort obendrauf: kein Favicon, eigener Schalter
+`senderBimiLogos`, Freemail ausgenommen, `&trusted=1` für Trusted Senders.
+Den Admin-Schalter ersetzt in der Admin-Oberfläche ein Hinweis; `/api/bimi`
+verlangt das Zertifikat immer.
+
+Vorgänger bleiben als Referenz liegen: `benj/on-1.23.0` (bis 29.12.2026
+live), `benj/on-1.21.3` (bis 17.12.2026
 live), `benj/on-1.21.3-full` (derselbe Stand
 mit allen Mountain-View-Änderungen, 63 Commits), `benj/on-1.20.0` (bis
 22.11.2026 live, von `on-1.17.1` aus gebaut), `benj/on-1.19.1`,
@@ -37,12 +45,9 @@ mit allen Mountain-View-Änderungen, 63 Commits), `benj/on-1.20.0` (bis
 |---|---|
 | `fix(composer): stop drafts …` | Entwürfe speichern keine halb getippten Empfänger; ein gespeicherter Name, der die Adresse wiederholt, verdoppelt sich beim Öffnen nicht |
 | `feat(sender-trust): brand logos …` | **Kein Favicon** als Absenderbild. Markenlogo (BIMI) nur mit Zertifikat, nie für Freemail, kein Häkchen neben dem Namen, eigener Schalter. Ohne Zertifikat nur für Trusted Senders (`&trusted=1`, nur mit Sitzung). **Trusted Senders** sind eine eigene, von Hand gepflegte Liste („Als vertraut markieren“ in den Details einer Mail mit DMARC-Pass, oder Einstellungen > Datenschutz); Handschlag am Avatar, Chip im Details-Panel, rote Warnung bei gefälschter vertrauter Adresse. Upstreams Liste heißt „Bilder immer laden von“ |
-| `fix(security): a trusted sender …` | Absender auf der Bilder-Liste laden externe Inhalte nur, wenn die Absenderprüfung nicht dagegen spricht (kein DMARC-Fail, nicht „weder SPF noch DKIM“); auch für Bilder im Zitat beim Antworten, auch aus Pro-Tabs |
-| `fix: don't read a folder id …` | Pfad-Präfix-Bug: eine Ordner-ID wie `de` in `/mail/folder/de` galt als Mount-Präfix |
 | `feat(calendar): move an event …` | Termin in einen Kalender eines anderen Kontos verschieben (z. B. Familienkalender des Gruppenkontos): übrige Änderungen speichern, Kopie mit derselben UID im Zielkonto, Original löschen, bei Fehler Kopie zurücknehmen. Angehängte Dateien werden ins Zielkonto kopiert; klappt das nicht, bleibt der Termin, wo er ist. Ein einzelnes Vorkommen kann nicht allein umziehen |
 | `feat(theme): use Roboto …` | Roboto als App-Schrift, selbst gehostet |
 | `fix(avatar): read surname-first …` | Initialen: „Nachname, Vorname“, Rechtsformen („GmbH & Co. KG“), Klammerzusätze und Zahlen |
-| `feat(mail): photos between text parts …` | Fotos zwischen Textteilen (Apple Mail/iPhone, `multipart/mixed`) erscheinen im Text, mit dem Text danach. Upstream zeigt nur den ersten Textteil und das Foto als Anhang (#1478). Inline-Bilder, auf die der Text nicht verweist, bleiben als Anhang sichtbar |
 | `fix(i18n): say "1 file" …` | „1 Datei“ statt „1 Dateien“ in der Anhang-Zusammenfassung |
 | `ci: build and deploy …` | Pipeline auf git.beckm4nn.net (`.forgejo/workflows/ci.yml`) |
 
@@ -61,6 +66,16 @@ Catch-all-Code in `benj/on-1.20.0` hing an einer Capability des
 Stalwart-Forks, den es seit dem 08.11.2026 nicht mehr gibt.
 
 ## 3. Was nicht mehr im Fork ist
+
+Am 29.12.2026 (1.26.3) entfallen, weil upstream es inzwischen selbst kann:
+
+- **Vertraute Absender laden Bilder nur bei bestandener Prüfung** (1.26.0,
+  `lib/sender-doubt.ts`). Upstream ist etwas großzügiger: Mails ohne eigenes
+  SPF/DKIM eines kleinen Absenders laden noch, solange nichts fehlschlägt.
+- **Ordner-ID wie `de` als Mount-Präfix** (`localeSegmentIndex`).
+- **Fotos zwischen Textteilen** (Apple Mail/iPhone). Upstream zeigt alle
+  Teile in Reihenfolge, listet die Fotos aber zusätzlich als Anhang.
+- **Geteilte Postfächer in Mountain View** immer in der Sidebar (#2275).
 
 Am 17.12.2026 (1.23.0) entfallen, weil upstream es seit 1.22.0 selbst kann:
 

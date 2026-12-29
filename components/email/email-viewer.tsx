@@ -77,7 +77,7 @@ import { useKeywordFormat } from "@/hooks/use-keyword-format";
 import { useAccountTags, useEmailTagScope } from "@/hooks/use-account-tags";
 import { getEmailTagIds, emailKeyFor } from "@/lib/thread-utils";
 import { extractListHeaders } from "@/lib/email-headers";
-import { failsSenderCheck, senderTrustSignal } from "@/lib/sender-trust";
+import { senderTrustSignal } from "@/lib/sender-trust";
 import { useIsTrustedSender } from "@/hooks/use-trusted-sender";
 import { ImpersonationWarning } from "@/components/email/impersonation-warning";
 import { emailToReadView, readViewWith } from "@/lib/plugin-projection";

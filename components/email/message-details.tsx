@@ -349,7 +349,6 @@ export function MessageDetailsPanel({
   currentUserEmail,
   onViewContact,
   brandDomain,
-  brandExact,
   listHeaders,
   pluginEmailView,
   hasPluginSection,
@@ -360,7 +359,7 @@ export function MessageDetailsPanel({
   currentUserEmail?: string;
   onViewContact?: ViewContact;
   brandDomain?: string;
-  /** The message's remote content may load, so `brandDomain` itself may be looked up. */
+  /** Fork: unused, the panel shows no check mark beside the name (docs/adr/0001). */
   brandExact?: boolean;
   listHeaders: ReturnType<typeof extractListHeaders> | null;
   pluginEmailView: EmailReadView | null;
